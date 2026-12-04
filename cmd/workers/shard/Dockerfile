@@ -11,6 +11,6 @@ COPY . .
 RUN CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH} \
     go build -o /bin/shard-worker ./cmd/workers/shard
 
-FROM alpine:3.23
+FROM alpine:3.24
 COPY --from=buildstage /bin/shard-worker /bin/shard-worker
 ENTRYPOINT ["/bin/shard-worker"]
