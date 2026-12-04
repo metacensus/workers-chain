@@ -1,0 +1,32 @@
+version: 2
+updates:
+  - package-ecosystem: "gomod"
+    directories:
+      - "/"
+      - "/temporal-server"
+    schedule:
+      interval: "weekly"
+    groups:
+      gomod:
+        applies-to: "version-updates"
+        patterns: ["*"]
+  - package-ecosystem: "docker"
+    directories:
+      - "/cmd/workers/fabric"
+      - "/cmd/workers/infra"
+      - "/cmd/workers/shard"
+      - "/temporal-server"
+    schedule:
+      interval: "weekly"
+    groups:
+      docker:
+        applies-to: "version-updates"
+        patterns: ["*"]
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    groups:
+      github-actions:
+        applies-to: "version-updates"
+        patterns: ["*"]

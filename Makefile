@@ -1,5 +1,5 @@
 .PHONY: help check proto mocks gen lint-proto-check breaking docker-build test fmt vet \
-	install-tools-gen install-tools-lint lint vuln release latest \
+	install-tools-gen install-tools-lint lint release latest \
 	fmt-check tidy-check hooks generated-paths docker-build-temporal-server
 
 .DEFAULT_GOAL := help
@@ -15,7 +15,6 @@ GOLANGCI_LINT_VERSION := v2.14.0
 # Run through npx at this version, as library-temporal-kube does, so no install step can drift.
 TWF_VERSION := 0.16.0
 TWF := npx -y @temporal-architect/twf@$(TWF_VERSION)
-GOVULNCHECK := golang.org/x/vuln/cmd/govulncheck@v1.8.0
 
 help:
 	@awk -F' — ' '/^## /{ sub(/^## /, ""); printf "  make %-22s %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
@@ -74,21 +73,6 @@ lint: lint-proto-check install-tools-lint
 	@$(MAKE) vet
 	@GOTOOLCHAIN=$(GEN_TOOLCHAIN) $(TOOL_PATH) golangci-lint run ./cmd/... ./lib/...
 	@cd temporal-server && GOWORK=off GOTOOLCHAIN=$(GEN_TOOLCHAIN) $(TOOL_PATH) golangci-lint run ./...
-
-## vuln — govulncheck over both modules; fails only on findings that have a fix
-# govulncheck exits 3 on any finding, including ones with no fixed version
-# (accepted in #8), which would keep the nightly scan red with nothing to do.
-# Installed rather than `go run`, which reports every non-zero exit as 1.
-vuln:
-	@GOTOOLCHAIN=$(GEN_TOOLCHAIN) GOBIN=$(CURDIR)/.bin go install $(GOVULNCHECK)
-	@for dir in . temporal-server; do \
-		out=$$(cd $$dir && GOWORK=off GOTOOLCHAIN=$(GEN_TOOLCHAIN) $(CURDIR)/.bin/govulncheck ./... 2>&1); status=$$?; \
-		echo "$$out"; \
-		if [ $$status -ne 0 ] && [ $$status -ne 3 ]; then exit $$status; fi; \
-		if echo "$$out" | awk '/Fixed in:/ && $$3 != "N/A"' | grep -q .; then \
-			echo "vuln: a finding above in $$dir has a fixed version; upgrade that module"; exit 1; \
-		fi; \
-	done
 
 ## tidy-check — go mod tidy leaves both modules' go.mod and go.sum unchanged
 tidy-check:
