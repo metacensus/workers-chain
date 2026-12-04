@@ -1,6 +1,6 @@
 module github.com/metacensus/workers-chain/temporal-server
 
-go 1.26.0
+go 1.27.4
 
 require (
 	github.com/nexus-rpc/sdk-go v0.5.1
