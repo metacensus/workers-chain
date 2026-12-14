@@ -120,7 +120,7 @@ Nexus operation is `SignCertificate`, and it carries a **public CSR only**.
 
 ## Nexus Authorization
 
-**Status: 🟢 Happy path ready** (metacensus/infra#51, metacensus/infra#43). Server gate, mTLS, handler payload checks, and live happy-path/negative probes are in. Cross-owner CN/SAN namespacing remains deferred.
+**Status: 🔴 Gate not deployed.** metacensus/terraform runs upstream `temporalio/server` with its default authorizer, and every worker dials the frontend in plaintext, so neither the mTLS identity nor the Nexus allowlist below is in force; only the handlers' payload checks hold. The design below, and `temporal-server/`, stand until the chain needs the gate again.
 
 Temporal Cloud has per-endpoint caller-namespace allowlists. Self-hosted does not — the supported path is a compile-time [Authorizer](https://docs.temporal.io/self-hosted-guide/security#authorizer-plugin) injected into a custom Temporal server binary ([docs](https://docs.temporal.io/nexus/security)). Runtime-loadable auth plugins are not supported.
 
@@ -199,13 +199,12 @@ Nexus handlers do not receive a trustworthy caller identity. Handler policy ther
 Done:
 
 1. **Design lock** — this section ✅
-2. **Worker↔Temporal mTLS** — frontend `requireClientAuth`; TF-issued CA + leafs; workers dial with TLS; runtime leaf issuance for shards via `EnsureTemporalMTLSClientCert` ✅
-3. **Custom server image** — Authorizer + ClaimMapper in `metacensus/temporal-server`; Terraform `server_image` defaults there; built locally by `make tf-apply` and published by the release workflow ✅
-4. **Handler policy (partial)** — `CreateAccess` Vault-subtree scoping and `SignCertificate` privileged-request refusal ✅
-5. **Happy-path verify** — live `BootstrapInfra` + `InitFabricShard` ✅
-6. **In-workflow Nexus allowlist** — history-service `EndpointRegistry` decorator (`temporal-server/authz/nexus_registry.go` via `serverfx`) returns `PermissionDenied` for disallowed caller→endpoint pairs; Temporal turns that into `caller namespace %q unauthorized for %q` ✅
-7. **Per-org CreateCertificate endpoints** — `fabric-shard-{org}-CreateCertificate`; frontend dispatch binds endpoint→payload requester (`temporal-server/authz/nexus_dispatch.go` via `serverfx`), and an empty payload is denied; shared `fabric-CreateCertificate` retired ✅. Until [#24](https://github.com/metacensus/workers-chain/issues/24) the binding ran in the frontend Authorizer, which runs before the payload is read, so it denied every request and no org could join.
-8. **Structured deny logs** — history registry logs `nexus endpoint denied for caller namespace` (caller + endpoint); frontend dispatch logs `nexus dispatch denied` (endpoint + reason) and the Authorizer `authorization denied`, each with a full reason (not `"..."`) ✅
+2. **Custom server image** — Authorizer + ClaimMapper in `metacensus/temporal-server`, published by the release workflow; not deployed (see Status) ✅
+3. **Handler policy (partial)** — `CreateAccess` Vault-subtree scoping and `SignCertificate` privileged-request refusal ✅
+4. **Happy-path verify** — live `BootstrapInfra` + `InitFabricShard` ✅
+5. **In-workflow Nexus allowlist** — history-service `EndpointRegistry` decorator (`temporal-server/authz/nexus_registry.go` via `serverfx`) returns `PermissionDenied` for disallowed caller→endpoint pairs; Temporal turns that into `caller namespace %q unauthorized for %q` ✅
+6. **Per-org CreateCertificate endpoints** — `fabric-shard-{org}-CreateCertificate`; frontend dispatch binds endpoint→payload requester (`temporal-server/authz/nexus_dispatch.go` via `serverfx`), and an empty payload is denied; shared `fabric-CreateCertificate` retired ✅. Until [#24](https://github.com/metacensus/workers-chain/issues/24) the binding ran in the frontend Authorizer, which runs before the payload is read, so it denied every request and no org could join.
+7. **Structured deny logs** — history registry logs `nexus endpoint denied for caller namespace` (caller + endpoint); frontend dispatch logs `nexus dispatch denied` (endpoint + reason) and the Authorizer `authorization denied`, each with a full reason (not `"..."`) ✅
 
 Live negatives (re-run 2026-08-26 after deploying the registry gate):
 

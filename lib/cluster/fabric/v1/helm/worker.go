@@ -29,19 +29,9 @@ type WorkerValues struct {
 
 // TemporalConfig represents Temporal connection configuration
 type TemporalConfig struct {
-	Address   string            `json:"address"`
-	Namespace string            `json:"namespace"`
-	TaskQueue string            `json:"taskQueue"`
-	TLS       TemporalTLSConfig `json:"tls"`
-}
-
-// TemporalTLSConfig is the worker mTLS client identity mount.
-type TemporalTLSConfig struct {
-	SecretName string `json:"secretName"`
-	CAPath     string `json:"caPath"`
-	CertPath   string `json:"certPath"`
-	KeyPath    string `json:"keyPath"`
-	ServerName string `json:"serverName"`
+	Address   string `json:"address"`
+	Namespace string `json:"namespace"`
+	TaskQueue string `json:"taskQueue"`
 }
 
 // VaultConfig represents Vault connection configuration
@@ -105,13 +95,6 @@ func newWorkerValues(operator, org, orgID, kubeNamespace, temporalNamespace, vau
 			Address:   "temporal-frontend.temporal.svc.cluster.local:7233",
 			Namespace: temporalNamespace,
 			TaskQueue: "infra",
-			TLS: TemporalTLSConfig{
-				SecretName: "temporal-mtls-client", // pragma: allowlist secret
-				CAPath:     "/etc/temporal/certs/ca.crt",
-				CertPath:   "/etc/temporal/certs/tls.crt",
-				KeyPath:    "/etc/temporal/certs/tls.key",
-				ServerName: "temporal-frontend.temporal.svc.cluster.local",
-			},
 		},
 		Vault: VaultConfig{
 			Address: "http://vault.secrets.svc.cluster.local:8200",

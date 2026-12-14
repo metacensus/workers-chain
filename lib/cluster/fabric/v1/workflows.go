@@ -10,7 +10,6 @@ import (
 	pb "github.com/metacensus/workers-chain/gen/cluster/fabric/v1"
 	fabricv1 "github.com/metacensus/workers-chain/gen/fabric/v1"
 	"github.com/metacensus/workers-chain/lib/cluster/fabric/v1/helm"
-	temporalmtls "github.com/metacensus/workers-chain/lib/temporalmtls/v1"
 	"github.com/metacensus/workers-chain/lib/workers/config"
 	fabricconfig "github.com/metacensus/workers-chain/lib/workers/fabric/config"
 	"go.temporal.io/sdk/temporal"
@@ -318,19 +317,6 @@ func (w *createDeploymentWorkflow) Execute(ctx workflow.Context) (*pb.CreateDepl
 		waitForReady = true
 	default:
 		return nil, fmt.Errorf("unsupported component type: %s", w.input.Component)
-	}
-
-	// Worker charts mount temporal-mtls-client; provision before apply.
-	if w.input.Component == componentWorker {
-		activityCtx := workflow.WithActivityOptions(ctx, deployActivityOptions)
-		var mtlsOut *temporalmtls.EnsureTemporalMTLSOutput
-		err := workflow.ExecuteActivity(activityCtx, "EnsureTemporalMTLSClientCert", &temporalmtls.EnsureTemporalMTLSInput{
-			TargetNamespace:   namespaceName,
-			TemporalNamespace: owner.TemporalNamespace(),
-		}).Get(ctx, &mtlsOut)
-		if err != nil {
-			return nil, fmt.Errorf("ensure temporal mTLS client cert: %w", err)
-		}
 	}
 
 	applied, err := deploy(ctx, chartName, namespaceName, values)

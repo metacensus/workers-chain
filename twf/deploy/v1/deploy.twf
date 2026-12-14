@@ -15,7 +15,6 @@ import "github.com/metacensus/workers-chain/twf/fabric/v1"
 import "github.com/metacensus/workers-chain/twf/postgres/v1"
 import "github.com/metacensus/workers-chain/twf/secrets/v1"
 import "github.com/metacensus/workers-chain/twf/temporal/v1"
-import "github.com/metacensus/workers-chain/twf/temporalmtls/v1"
 import "github.com/metacensus/workers-chain/twf/vault/v1"
 
 # Acts on behalf of the owner each input states.
@@ -39,7 +38,6 @@ worker infra:
 	activity kube.Ready
 	activity kube.Gone
 	activity kube.ExecPod
-	activity temporalmtls.EnsureTemporalMTLSClientCert
 	workflow cluster.CreateNamespace
 	workflow cluster.CreateServiceAccount
 	workflow cluster.CreateDeployment
@@ -76,7 +74,6 @@ worker fabric:
 	activity kube.Ready
 	activity kube.Gone
 	activity kube.ExecPod
-	activity temporalmtls.EnsureTemporalMTLSClientCert
 	workflow cluster.CreateNamespace
 	workflow cluster.CreateServiceAccount
 	workflow cluster.CreateDeployment
@@ -146,7 +143,6 @@ worker shard:
 	activity kube.Ready
 	activity kube.Gone
 	activity kube.ExecPod
-	activity temporalmtls.EnsureTemporalMTLSClientCert
 	workflow cluster.CreateNamespace
 	workflow cluster.CreateServiceAccount
 	workflow cluster.CreateDeployment
