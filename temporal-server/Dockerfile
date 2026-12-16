@@ -14,5 +14,9 @@ COPY . .
 RUN CGO_ENABLED=0 go build -o /temporal-server ./cmd/server
 
 FROM temporalio/server:${TEMPORAL_VERSION}
+# Upstream never rebuilds a release image, so Alpine's fixes are taken here.
+USER root
+RUN apk upgrade --no-cache
+USER temporal
 # Replace the stock binary; keep upstream ENTRYPOINT/CMD (expects `start`, TEMPORAL_* env).
 COPY --from=build /temporal-server /usr/local/bin/temporal-server
