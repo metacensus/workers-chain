@@ -126,7 +126,7 @@ Temporal Cloud has per-endpoint caller-namespace allowlists. Self-hosted does no
 
 ### Plain-language overview
 
-**Identity = mTLS cert CN = Temporal namespace.** That identity hits a **server-side default-deny allowlist** before any Nexus call runs; handlers still re-check the payload. A compromised shard cannot call another org’s bootstrap, certificate, or Vault endpoints.
+**Identity = mTLS cert CN = Temporal namespace.** That identity hits a **server-side default-deny allowlist** before any Nexus call runs; handlers still re-check the payload. With the gate deployed, a compromised shard cannot call another org’s bootstrap, certificate, or Vault endpoints.
 
 Three layers:
 
@@ -141,9 +141,9 @@ Worker (cert CN = infra | fabric | fabric-shard-{org})
 
 Why two server seams: in-workflow Nexus is scheduled by history, which then calls the frontend as **internode**, so the frontend Authorizer does not see the real caller. **History** (`nexus_registry.go`) binds **caller → endpoint**; **frontend dispatch** (`nexus_dispatch.go`) binds **endpoint → payload** for certificate issuance (endpoint org must match the requester in the request). That runs at dispatch to matching, not in the Authorizer, because the frontend authorizes a Nexus request before it reads the payload. Handlers are defense in depth.
 
-How we know it holds: allowlist and identity are compiled into `metacensus/temporal-server` (not a mutable config knob); unit tests cover ClaimMapper, allowlist, Authorizer, payload binding, and handler refusals, and an in-process server test sends the payload binding's cases through the frontend's real Nexus handler; live negative probes (table below) deny cross-namespace StartWorkflow, wrong Nexus endpoints, cross-org Vault paths, and privileged cert profiles; happy path (`BootstrapInfra` + `InitFabricShard`) still succeeds.
+How the gate is held to its design: allowlist and identity are compiled into `metacensus/temporal-server` (not a mutable config knob); unit tests cover ClaimMapper, allowlist, Authorizer, payload binding, and handler refusals, and an in-process server test sends the payload binding's cases through the frontend's real Nexus handler; live negative probes (table below) deny cross-namespace StartWorkflow, wrong Nexus endpoints, cross-org Vault paths, and privileged cert profiles; happy path (`BootstrapInfra` + `InitFabricShard`) still succeeds.
 
-One-liner: we ship our own Temporal server with mTLS identity + a default-deny Nexus allowlist, plus handler checks — so cross-owner Nexus is refused at the gate, and that is verified with unit tests and live deny probes.
+One-liner: the gate is our own Temporal server with mTLS identity + a default-deny Nexus allowlist, plus handler checks — with it deployed, cross-owner Nexus is refused at the gate, as unit tests and live deny probes verify.
 
 ### Architecture (locked)
 
@@ -188,9 +188,9 @@ Caller worker (mTLS identity = Temporal NS)
 
 All other caller × endpoint × operation pairs are denied. In-workflow calls are gated by the history-service endpoint registry; HTTP Nexus dispatch is gated by the frontend Authorizer (caller when present) and, for certificate endpoints, by the endpoint→payload binding at dispatch.
 
-`temporal-system-admin` and `temporal-internode` are Terraform-issued CNs with a cluster system role (admintools/UI/CLI, and Temporal's own frontend calls). They are never given to workers.
+In the gate's design Terraform issues `temporal-system-admin` and `temporal-internode` as CNs with a cluster system role (admintools/UI/CLI, and Temporal's own frontend calls). They are never given to workers.
 
-The infra worker is not a system admin. It may `RegisterNamespace` / `DescribeNamespace` for Temporal namespaces `fabric` and `fabric-shard-*`, and `CreateNexusEndpoint` (that RPC has no `GetNamespace()`). Shard and fabric workers cannot.
+In that design the infra worker is not a system admin. It may `RegisterNamespace` / `DescribeNamespace` for Temporal namespaces `fabric` and `fabric-shard-*`, and `CreateNexusEndpoint` (that RPC has no `GetNamespace()`). Shard and fabric workers cannot.
 
 Nexus handlers do not receive a trustworthy caller identity. Handler policy therefore binds to what the handler can verify: CreateAccess to the Kubernetes namespace the policy is attached to; SignCertificate to request shape (no CA/registrar attributes) plus CN/SAN scoped to the declared requester. Certificate issuance uses per-org endpoints (`fabric-shard-{org}-CreateCertificate`), not a shared `fabric-CreateCertificate`.
 
@@ -315,7 +315,7 @@ intentionally deferred (see below).
 | shard-org1 worker | org2 K8s resources | K8s RBAC namespace binding |
 | shard-org1 worker | org2 Vault secrets | Vault token scoped to org1 subtree |
 | shard-org1 worker | org2 workflow history | Temporal namespace isolation |
-| any shard worker | arbitrary Vault policies | Nexus Authorizer + CreateAccess handler checks (see [Nexus Authorization](#nexus-authorization)) |
+| any shard worker | arbitrary Vault policies | CreateAccess handler checks (the Nexus Authorizer is not deployed; see [Nexus Authorization](#nexus-authorization)) |
 | any shard worker | another org's private keys | keys never cross Nexus — only public CSRs do |
 
 ---

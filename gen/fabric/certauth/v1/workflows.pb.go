@@ -57,9 +57,9 @@ type SignCertificateInput struct {
 	Hosts []string `protobuf:"bytes,7,rep,name=hosts,json=Hosts,proto3" json:"Hosts,omitempty"`
 	// requester identifies the owner asking for this certificate. It is the only
 	// ownership claim that crosses the boundary, and it is not taken on trust:
-	// the Temporal Authorizer refuses the request unless it matches the org that
-	// owns the per-org Nexus endpoint it arrived on, and only that org's
-	// namespace may reach that endpoint. The issuer scopes the subject
+	// the handler checks it, and, with the Nexus gate deployed, the Temporal
+	// Authorizer checks it against the org that owns the per-org endpoint it
+	// arrived on, which only that org's namespace may reach. The issuer scopes the subject
 	// (CN / SANs) to this owner.
 	Requester     *v1.Owner `protobuf:"bytes,8,opt,name=requester,json=Requester,proto3" json:"Requester" validate:"required"`
 	unknownFields protoimpl.UnknownFields
