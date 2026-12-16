@@ -9,7 +9,6 @@ import (
 	kube "github.com/metacensus/library-temporal-kube/lib/kube/v1"
 	charts "github.com/metacensus/workers-chain/helm"
 	"github.com/metacensus/workers-chain/lib/healthcheck"
-	temporalmtls "github.com/metacensus/workers-chain/lib/temporalmtls/v1"
 	"github.com/metacensus/workers-chain/lib/workers/config"
 	"go.temporal.io/sdk/client"
 	"go.temporal.io/sdk/worker"
@@ -24,13 +23,12 @@ func NewWorker(c client.Client, cfg *config.TemporalConfig) worker.Worker {
 	return worker.New(c, cfg.TaskQueue, worker.Options{})
 }
 
-// ClusterModule hosts the library's Helm and Kubernetes activities, and the
-// Fabric mTLS activity beside them, over this worker's charts and credentials.
+// ClusterModule hosts the library's Helm and Kubernetes activities over this
+// worker's charts and credentials.
 var ClusterModule = fx.Options(
 	fx.Provide(Charts, RestConfig),
 	helm.Module,
 	kube.Module(kube.WithFieldManager(config.FieldManager)),
-	temporalmtls.Module,
 )
 
 // Charts is the chart tree the worker renders, embedded in the binary.
@@ -45,10 +43,9 @@ func RestConfig(cfg *config.KubernetesConfig) (*rest.Config, error) {
 }
 
 // RegisterClusterActivities registers what ClusterModule provides.
-func RegisterClusterActivities(w worker.Worker, h *helm.Activities, k *kube.Activities, m *temporalmtls.Activities) {
+func RegisterClusterActivities(w worker.Worker, h *helm.Activities, k *kube.Activities) {
 	helm.RegisterActivities(w, h)
 	kube.RegisterActivities(w, k)
-	temporalmtls.RegisterActivities(w, m)
 }
 
 // Shared lifecycle functions

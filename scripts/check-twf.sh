@@ -31,8 +31,7 @@ expected() { # worker: what module.go registers, as twf deploy entries
       fabric.RegisterWorkflows) rpcs workflow proto/fabric/v1/*.proto | grep -vxE 'Bootstrap(Fabric|Shard)' | sed 's/^/workflow fabric./' ;;
       workers.RegisterClusterActivities)
         definitions activity "$library"/twf/helm/v1/*.twf | sed 's/^/activity helm./'
-        definitions activity "$library"/twf/kube/v1/*.twf | sed 's/^/activity kube./'
-        echo activity temporalmtls.EnsureTemporalMTLSClientCert ;;
+        definitions activity "$library"/twf/kube/v1/*.twf | sed 's/^/activity kube./' ;;
       secrets.RegisterNexusService) echo nexus service secrets.Secrets ;;
       certauth.RegisterSignCertificate) printf '%s\n' 'workflow certauth.SignCertificate' 'nexus service certauth.CertificateAuthority' ;;
       fabric.RegisterBootstrapFabric) printf '%s\n' 'workflow fabric.BootstrapFabric' 'nexus service fabric.FabricBootstrap' ;;

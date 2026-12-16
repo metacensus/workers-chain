@@ -10,7 +10,6 @@ import (
 	kubepb "github.com/metacensus/library-temporal-kube/gen/kube/v1"
 	pb "github.com/metacensus/workers-chain/gen/cluster/fabric/v1"
 	fabricv1 "github.com/metacensus/workers-chain/gen/fabric/v1"
-	temporalmtls "github.com/metacensus/workers-chain/lib/temporalmtls/v1"
 	workerconfig "github.com/metacensus/workers-chain/lib/workers/config"
 	"github.com/stretchr/testify/mock"
 	"go.temporal.io/sdk/activity"
@@ -236,12 +235,6 @@ func registerActivityStubs(env *testsuite.TestWorkflowEnvironment) {
 			return &kubepb.ReadyOutput{}, nil
 		},
 		activity.RegisterOptions{Name: kubepb.ReadyActivityName},
-	)
-	env.RegisterActivityWithOptions(
-		func(ctx context.Context, input *temporalmtls.EnsureTemporalMTLSInput) (*temporalmtls.EnsureTemporalMTLSOutput, error) {
-			return &temporalmtls.EnsureTemporalMTLSOutput{}, nil
-		},
-		activity.RegisterOptions{Name: "EnsureTemporalMTLSClientCert"},
 	)
 }
 
@@ -579,8 +572,6 @@ func TestCreateDeploymentWorkflow_Execute(t *testing.T) {
 
 			// Register activity stubs
 			registerActivityStubs(env)
-			env.OnActivity("EnsureTemporalMTLSClientCert", mock.Anything, mock.Anything).
-				Return(&temporalmtls.EnsureTemporalMTLSOutput{}, nil)
 
 			// Setup activity mocks based on test case
 			if tt.renderErr != nil {

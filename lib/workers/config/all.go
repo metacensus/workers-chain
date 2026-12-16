@@ -40,8 +40,8 @@ type TemporalConfig struct {
 	Address   string
 	Namespace string
 	TaskQueue string
-	// TLS client identity (required when frontend requireClientAuth is enabled).
-	// Empty paths keep plaintext dial for local unit tests.
+	// TLS client identity. Empty paths dial plaintext, as the deployed workers do;
+	// set all three to dial with mTLS.
 	TLSCAPath     string
 	TLSCertPath   string
 	TLSKeyPath    string
