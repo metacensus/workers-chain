@@ -11,6 +11,6 @@ COPY . .
 RUN CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH} \
     go build -o /bin/fabric-worker ./cmd/workers/fabric
 
-FROM alpine:3.23
+FROM alpine:3.25
 COPY --from=buildstage /bin/fabric-worker /bin/fabric-worker
 ENTRYPOINT ["/bin/fabric-worker"]
