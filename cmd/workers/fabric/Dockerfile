@@ -12,5 +12,6 @@ RUN CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH} \
     go build -o /bin/fabric-worker ./cmd/workers/fabric
 
 FROM alpine:3.25
+RUN apk upgrade --no-cache
 COPY --from=buildstage /bin/fabric-worker /bin/fabric-worker
 ENTRYPOINT ["/bin/fabric-worker"]
