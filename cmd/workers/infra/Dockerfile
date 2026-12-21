@@ -12,5 +12,6 @@ RUN CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH} \
     go build -ldflags "-X github.com/metacensus/workers-chain/lib/workers/config.Version=${VERSION}" -o /bin/infra-worker ./cmd/workers/infra
 
 FROM alpine:3.25
+RUN apk upgrade --no-cache
 COPY --from=buildstage /bin/infra-worker /bin/infra-worker
 ENTRYPOINT ["/bin/infra-worker"]
