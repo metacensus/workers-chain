@@ -3,3 +3,9 @@
 name = "github.com/opencontainers/go-digest"
 ecosystem = "Go"
 license.override = ["Apache-2.0"]
+
+# deps.dev reads github.com/jmbarzee/fabric-ca as UNKNOWN; the LICENSE file at the pinned version is the Apache License 2.0.
+[[PackageOverrides]]
+name = "github.com/jmbarzee/fabric-ca"
+ecosystem = "Go"
+license.override = ["Apache-2.0"]
