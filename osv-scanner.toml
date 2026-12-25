@@ -19,3 +19,10 @@ version = "0.1.0"
 ecosystem = "Go"
 license.ignore = true
 reason = "upstream carries no license; moving gen/ to the MIT-licensed nexus-rpc annotations is metacensus/workers-chain#106"
+
+# deps.dev reads github.com/nexus-rpc/nexus-proto-annotations as UNKNOWN because its module ships no LICENSE file; the repository's LICENSE at the tagged version is MIT.
+[[PackageOverrides]]
+name = "github.com/nexus-rpc/nexus-proto-annotations"
+version = "0.1.0"
+ecosystem = "Go"
+license.override = ["MIT"]

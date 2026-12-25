@@ -7,9 +7,18 @@ updates:
     schedule:
       interval: "weekly"
     groups:
+      pgx:
+        applies-to: "version-updates"
+        patterns: ["github.com/jackc/pgx/*"]
+      temporal:
+        applies-to: "version-updates"
+        patterns: ["go.temporal.io/*", "github.com/nexus-rpc/*"]
       gomod:
         applies-to: "version-updates"
         patterns: ["*"]
+    ignore:
+      - dependency-name: "github.com/cludden/protoc-gen-go-temporal"
+        update-types: ["version-update:semver-minor", "version-update:semver-major"]
   - package-ecosystem: "docker"
     directories:
       - "/cmd/workers/fabric"

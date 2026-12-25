@@ -61,7 +61,7 @@ func TestPostgresClient_Operations(t *testing.T) {
 
 	config := PostgresConfig{
 		Host:     host,
-		Port:     port.Int(),
+		Port:     int(port.Num()),
 		User:     "testuser",
 		Password: "testpass", // pragma: allowlist secret
 		Database: "testdb",

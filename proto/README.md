@@ -7153,9 +7153,7 @@ go_name: Seconds</pre></td>
 ### google.protobuf.ListValue
 
 <pre>
-`ListValue` is a wrapper around a repeated field of values.
-
-The JSON representation for `ListValue` is JSON array.
+Represents a JSON array.
 </pre>
 
 <table>
@@ -7181,10 +7179,15 @@ go_name: Values</pre></td>
 ### google.protobuf.NullValue
 
 <pre>
-`NullValue` is a singleton enumeration to represent the null value for the
-`Value` type union.
+Represents a JSON `null`.
 
-The JSON representation for `NullValue` is JSON `null`.
+`NullValue` is a sentinel, using an enum with only one value to represent
+the null value for the `Value` type union.
+
+A field of type `NullValue` with any value other than `0` is considered
+invalid. Most ProtoJSON serializers will emit a `Value` with a `null_value`
+set as a JSON `null` regardless of the integer value, and so will round trip
+to a `0` value.
 </pre>
 
 <table>
@@ -7201,14 +7204,19 @@ Null value.
 ### google.protobuf.Struct
 
 <pre>
-`Struct` represents a structured data value, consisting of fields
-which map to dynamically typed values. In some languages, `Struct`
-might be supported by a native representation. For example, in
-scripting languages like JS a struct is represented as an
-object. The details of that representation are described together
-with the proto support for the language.
+Represents a JSON object.
 
-The JSON representation for `Struct` is JSON object.
+An unordered key-value map, intending to perfectly capture the semantics of a
+JSON object. This enables parsing any arbitrary JSON payload as a message
+field in ProtoJSON format.
+
+This follows RFC 8259 guidelines for interoperable JSON: notably this type
+cannot represent large Int64 values or `NaN`/`Infinity` numbers,
+since the JSON format generally does not support those values in its number
+type.
+
+If you do not intend to parse arbitrary JSON into your message, a custom
+typed message should be preferred instead of using this type.
 </pre>
 
 <table>
@@ -7260,12 +7268,12 @@ go_name: Value</pre></td>
 ### google.protobuf.Value
 
 <pre>
+Represents a JSON value.
+
 `Value` represents a dynamically typed value which can be either
 null, a number, a string, a boolean, a recursive struct value, or a
 list of values. A producer of value is expected to set one of these
-variants. Absence of any variant indicates an error.
-
-The JSON representation for `Value` is JSON value.
+variants. Absence of any variant is an invalid state.
 </pre>
 
 <table>
@@ -7278,7 +7286,7 @@ The JSON representation for `Value` is JSON value.
 <td>bool_value</td>
 <td>bool</td>
 <td><pre>
-Represents a boolean value.<br>
+Represents a JSON boolean (`true` or `false` literal in JSON).<br>
 
 json_name: boolValue
 go_name: BoolValue</pre></td>
@@ -7286,7 +7294,7 @@ go_name: BoolValue</pre></td>
 <td>list_value</td>
 <td><a href="#google-protobuf-listvalue">google.protobuf.ListValue</a></td>
 <td><pre>
-Represents a repeated `Value`.<br>
+Represents a JSON array.<br>
 
 json_name: listValue
 go_name: ListValue</pre></td>
@@ -7294,7 +7302,7 @@ go_name: ListValue</pre></td>
 <td>null_value</td>
 <td><a href="#google-protobuf-nullvalue">google.protobuf.NullValue</a></td>
 <td><pre>
-Represents a null value.<br>
+Represents a JSON `null`.<br>
 
 json_name: nullValue
 go_name: NullValue</pre></td>
@@ -7302,7 +7310,10 @@ go_name: NullValue</pre></td>
 <td>number_value</td>
 <td>double</td>
 <td><pre>
-Represents a double value.<br>
+Represents a JSON number. Must not be `NaN`, `Infinity` or
+`-Infinity`, since those are not supported in JSON. This also cannot
+represent large Int64 values, since JSON format generally does not
+support them in its number type.<br>
 
 json_name: numberValue
 go_name: NumberValue</pre></td>
@@ -7310,7 +7321,7 @@ go_name: NumberValue</pre></td>
 <td>string_value</td>
 <td>string</td>
 <td><pre>
-Represents a string value.<br>
+Represents a JSON string.<br>
 
 json_name: stringValue
 go_name: StringValue</pre></td>
@@ -7318,7 +7329,7 @@ go_name: StringValue</pre></td>
 <td>struct_value</td>
 <td><a href="#google-protobuf-struct">google.protobuf.Struct</a></td>
 <td><pre>
-Represents a structured value.<br>
+Represents a JSON object.<br>
 
 json_name: structValue
 go_name: StructValue</pre></td>
