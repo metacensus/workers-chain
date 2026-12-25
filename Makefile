@@ -75,6 +75,9 @@ lint: lint-proto-check install-tools-lint
 	@test -z "$$(gofmt -l $$(git ls-files '*.go' | grep -v '^gen/') | tee /dev/stderr)"
 	@$(MAKE) vet
 	@GOTOOLCHAIN=$(GEN_TOOLCHAIN) $(TOOL_PATH) golangci-lint run ./cmd/... ./lib/...
+	@# workflowcheck's roots are ./cmd and ./lib, where the workflows are written; it follows
+	@# their calls into gen/, which is generated and holds none of its own, and temporal-server
+	@# is the Temporal server itself, a separate module with no workflows.
 	@GOTOOLCHAIN=$(GEN_TOOLCHAIN) $(TOOL_PATH) workflowcheck -config workflowcheck.config.yaml -single-line -show-pos ./cmd/... ./lib/...
 	@cd temporal-server && GOWORK=off GOTOOLCHAIN=$(GEN_TOOLCHAIN) $(TOOL_PATH) golangci-lint run ./...
 

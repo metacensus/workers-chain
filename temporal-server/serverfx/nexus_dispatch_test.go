@@ -60,7 +60,7 @@ func TestCertificateEndpointBindsRequesterThroughFrontend(t *testing.T) {
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			ctx, stopPolling := context.WithTimeout(context.Background(), 30*time.Second)
-			polled := srv.pollOnce(ctx)
+			polled := srv.pollOnce(t, ctx)
 			_, err := srv.startSignCertificate(t, tc.payload)
 			// Dispatch is a sync match: an allowed task was polled and
 			// completed before StartOperation returned, and a denied one
@@ -184,8 +184,9 @@ func startServer(t *testing.T) *testServer {
 }
 
 // pollOnce polls the endpoint's task queue for one Nexus task until ctx ends,
-// completes it, and sends it on the channel; nil means none arrived.
-func (s *testServer) pollOnce(ctx context.Context) <-chan *workflowservice.PollNexusTaskQueueResponse {
+// completes it, and sends it on the channel; nil means none arrived. A failed
+// completion fails t and still sends the task.
+func (s *testServer) pollOnce(t *testing.T, ctx context.Context) <-chan *workflowservice.PollNexusTaskQueueResponse {
 	out := make(chan *workflowservice.PollNexusTaskQueueResponse, 1)
 	go func() {
 		res, err := s.workflow.PollNexusTaskQueue(ctx, &workflowservice.PollNexusTaskQueueRequest{
@@ -208,8 +209,7 @@ func (s *testServer) pollOnce(ctx context.Context) <-chan *workflowservice.PollN
 			}},
 		})
 		if err != nil {
-			out <- nil
-			return
+			t.Errorf("RespondNexusTaskCompleted() error = %v", err)
 		}
 		out <- res
 	}()

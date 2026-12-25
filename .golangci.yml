@@ -2,6 +2,8 @@ version: "2"
 
 run:
   timeout: 5m
+  build-tags:
+    - integration
 
 linters:
   default: none
@@ -16,7 +18,8 @@ linters:
         # Closing a body already read, or abandoned on an error path, has no
         # failure the caller could act on.
         - (io.ReadCloser).Close
-        # A bootstrap client holds nothing to release; its Close returns nil.
+        # A BootstrapClient's Close releases only temporary files, after the
+        # caller has its result; a file left behind cannot change that result.
         - (github.com/metacensus/workers-chain/lib/fabric/certauth/v1.BootstrapClient).Close
     nolintlint:
       require-explanation: true
