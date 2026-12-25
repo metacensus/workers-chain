@@ -19,6 +19,21 @@ updates:
     ignore:
       - dependency-name: "github.com/cludden/protoc-gen-go-temporal"
         update-types: ["version-update:semver-minor", "version-update:semver-major"]
+      # The organization's modules move through the bump fan-out.
+      - dependency-name: "github.com/metacensus/*"
+  # Separate from "/": in a shared entry Dependabot raises this module's
+  # indirect modules to the versions "/" uses.
+  - package-ecosystem: "gomod"
+    directory: "/tools"
+    schedule:
+      interval: "weekly"
+    ignore:
+      # tools/go.mod's replace holds it until workflowcheck releases past v0.7.0.
+      - dependency-name: "golang.org/x/tools"
+    groups:
+      gomod-tools:
+        applies-to: "version-updates"
+        patterns: ["*"]
   - package-ecosystem: "docker"
     directories:
       - "/cmd/workers/fabric"
