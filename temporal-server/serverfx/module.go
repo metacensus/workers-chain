@@ -4,10 +4,12 @@ package serverfx
 
 import (
 	"github.com/metacensus/workers-chain/temporal-server/authz"
+	"go.temporal.io/server/chasm"
 	"go.temporal.io/server/common/authorization"
 	"go.temporal.io/server/common/dynamicconfig"
 	"go.temporal.io/server/common/log"
 	"go.temporal.io/server/common/log/tag"
+	"go.temporal.io/server/common/persistence/serialization"
 	"go.temporal.io/server/common/pprof"
 	"go.temporal.io/server/common/primitives"
 	"go.temporal.io/server/common/resource"
@@ -16,7 +18,6 @@ import (
 	"go.temporal.io/server/service/history/replication"
 	"go.temporal.io/server/temporal"
 	"go.uber.org/fx"
-	"google.golang.org/grpc"
 )
 
 // TopLevelModule mirrors temporal.TopLevelModule with three substitutions:
@@ -38,7 +39,6 @@ var TopLevelModule = fx.Options(
 		temporal.ServerOptionsProvider,
 		resource.ArchivalMetadataProvider,
 		temporal.TaskCategoryRegistryProvider,
-		temporal.PersistenceFactoryProvider,
 		historyServiceProvider,
 		temporal.MatchingServiceProvider,
 		frontendServiceProvider,
@@ -49,6 +49,8 @@ var TopLevelModule = fx.Options(
 	dynamicconfig.Module,
 	pprof.Module,
 	temporal.TraceExportModule,
+	chasm.Module,
+	serialization.Module,
 	temporal.FxLogAdapter,
 	fx.Invoke(temporal.ServerLifetimeHooks),
 )
@@ -101,13 +103,12 @@ func genericFrontendServiceProvider(
 	app := fx.New(
 		params.GetCommonServiceOptions(serviceName),
 		fx.Supply(params.CustomFrontendInterceptors),
-		fx.Supply([]grpc.StreamServerInterceptor{}),
 		fx.Decorate(func() authorization.ClaimMapper {
 			switch serviceName {
 			case primitives.FrontendService:
 				return params.ClaimMapper
 			case primitives.InternalFrontendService:
-				return authorization.NewNoopClaimMapper()
+				return authorization.NewInternalClaimMapper()
 			default:
 				panic("Unexpected frontend service name")
 			}
@@ -117,7 +118,7 @@ func genericFrontendServiceProvider(
 			// extra tag to differentiate.
 			tags := []tag.Tag{tag.Service(primitives.FrontendService)}
 			if serviceName == primitives.InternalFrontendService {
-				tags = append(tags, tag.NewBoolTag("internal-frontend", true))
+				tags = append(tags, tag.Bool("internal-frontend", true))
 			}
 			return log.With(params.Logger, tags...)
 		}),

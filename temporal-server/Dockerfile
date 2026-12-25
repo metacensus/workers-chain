@@ -4,7 +4,7 @@
 # binary we build is linked against that library, and it has to run on the
 # matching upstream image (config schema, admintools, SQL schema). CI resolves
 # it from go.mod and passes it in; the default keeps local builds working.
-ARG TEMPORAL_VERSION=1.30.4
+ARG TEMPORAL_VERSION=1.32.3
 
 FROM golang:1.27.5-bookworm AS build
 WORKDIR /src
