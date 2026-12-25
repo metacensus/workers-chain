@@ -3,10 +3,10 @@ module github.com/metacensus/workers-chain/temporal-server
 go 1.27.5
 
 require (
-	github.com/nexus-rpc/sdk-go v0.6.0
+	github.com/nexus-rpc/sdk-go v0.8.0
 	github.com/urfave/cli/v2 v2.27.7
-	go.temporal.io/api v1.63.5
-	go.temporal.io/server v1.32.3
+	go.temporal.io/api v1.64.6
+	go.temporal.io/server v1.33.0
 	go.uber.org/fx v1.24.0
 	go.uber.org/mock v0.6.0
 	google.golang.org/grpc v1.86.0
@@ -57,6 +57,8 @@ require (
 	github.com/aws/smithy-go v1.27.6 // indirect
 	github.com/benbjohnson/clock v1.3.5 // indirect
 	github.com/beorn7/perks v1.0.1 // indirect
+	github.com/bits-and-blooms/bitset v1.24.2 // indirect
+	github.com/bits-and-blooms/bloom/v3 v3.7.1 // indirect
 	github.com/blang/semver/v4 v4.0.0 // indirect
 	github.com/cactus/go-statsd-client/statsd v0.0.0-20200423205355-cb0885a1018c // indirect
 	github.com/cactus/go-statsd-client/v5 v5.1.0 // indirect
@@ -149,7 +151,7 @@ require (
 	github.com/spiffe/go-spiffe/v2 v2.8.2 // indirect
 	github.com/stretchr/objx v0.5.3 // indirect
 	github.com/stretchr/testify v1.12.1 // indirect
-	github.com/temporalio/ringpop-go v0.1.0 // indirect
+	github.com/temporalio/ringpop-go v0.1.3 // indirect
 	github.com/temporalio/sqlparser v0.1.0 // indirect
 	github.com/temporalio/tchannel-go v1.22.1 // indirect
 	github.com/tidwall/btree v1.8.1 // indirect
@@ -174,7 +176,8 @@ require (
 	go.opentelemetry.io/otel/trace v1.47.0 // indirect
 	go.opentelemetry.io/proto/otlp v1.11.0 // indirect
 	go.temporal.io/auto-scaled-workers v0.2.1-1.32.0.158.0 // indirect
-	go.temporal.io/sdk v1.44.0 // indirect
+	go.temporal.io/sdk v1.53.0 // indirect
+	go.temporal.io/testx v0.0.0-20261112171501-c4cea589f218 // indirect
 	go.uber.org/atomic v1.11.0 // indirect
 	go.uber.org/dig v1.19.0 // indirect
 	go.uber.org/multierr v1.11.0 // indirect
