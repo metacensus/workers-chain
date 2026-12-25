@@ -37,7 +37,7 @@ const ReissueBefore = 30 * 24 * time.Hour
 //
 //  1. EnsureKeyPair (secrets, get-or-create) at storage.key_ref
 //  2. GenerateCsr (certauth) from that key + subject; if storage.cert_ref
-//     already holds a current certificate for them, stop and keep it (#35)
+//     already holds a current certificate for them, stop and keep it
 //  3. Sign the CSR: the local SignCsr activity when the issuer is owned by
 //     `owner`, otherwise the SignCertificate workflow via Nexus on the issuer's
 //     own worker
@@ -190,7 +190,7 @@ func BootstrapIssueCertificate(
 // CertificateCurrent reports whether storage already holds a certificate for
 // its key, naming commonName and hosts, with ReissueBefore left. Issuing a new
 // one on every run stored a certificate the running server never loaded, so a
-// rerun failed TLS verification against it (#35).
+// rerun failed TLS verification against it.
 func CertificateCurrent(
 	ctx workflow.Context,
 	activityCtx workflow.Context,

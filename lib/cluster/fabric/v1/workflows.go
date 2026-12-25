@@ -216,7 +216,7 @@ func (w *createDeploymentWorkflow) Execute(ctx workflow.Context) (*pb.CreateDepl
 	var deploymentName string
 	// Peers and orderers are what a shard serves; their deploy completes only
 	// once they are Ready, so BootstrapShard cannot report a shard that serves
-	// nothing (#39).
+	// nothing.
 	var waitForReady bool
 
 	owner := w.owner

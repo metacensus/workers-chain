@@ -6,7 +6,7 @@ import "testing"
 // the couchdb container must cap Erlang's port table. couchdb:3.3.2's Erlang
 // sizes that table from the open-file limit, and on a runtime that sets it to
 // 1073741816 (Docker Desktop's kind) allocates ~1.5GB at boot and is
-// OOMKilled (#54). vm.args sets no +Q, so ERL_FLAGS is what applies.
+// OOMKilled. vm.args sets no +Q, so ERL_FLAGS is what applies.
 func TestCouchDBChart_CapsPortTable(t *testing.T) {
 	couchdb := renderContainer(t, "fabric/couchdb", "couchdb")
 	for _, env := range couchdb.Env {

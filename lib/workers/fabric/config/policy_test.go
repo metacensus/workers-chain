@@ -89,7 +89,7 @@ func TestWorkerVaultPolicy_NoCrossOwnerWildcard(t *testing.T) {
 
 // TestComponentVaultPolicies_ReadOperatorTLSRootCA asserts that an org's peers
 // and orderers may read the operator's TLS root CA certificate their charts
-// mount (#37), and nothing else outside their owner's subtree.
+// mount, and nothing else outside their owner's subtree.
 func TestComponentVaultPolicies_ReadOperatorTLSRootCA(t *testing.T) {
 	operator := NewOperatorConfig("metacensus")
 	org := NewOrgConfig("org1")

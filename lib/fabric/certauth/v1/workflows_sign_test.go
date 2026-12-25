@@ -262,7 +262,7 @@ func TestSignCertificateWorkflow(t *testing.T) {
 
 // TestIssuanceWorkflowsRerunAfterSuccess pins the start options the Nexus
 // handler and child starts use: a second bootstrap of the same org must start
-// SignCertificate and CreateIdentity again after a completed run (#35), while a
+// SignCertificate and CreateIdentity again after a completed run, while a
 // concurrent start still attaches to the running one.
 func TestIssuanceWorkflowsRerunAfterSuccess(t *testing.T) {
 	sign, err := pb.NewSignCertificateOptions().Build((&pb.SignCertificateInput{CommonName: "certificate-authority-org-root@" + testOrg}).ProtoReflect())
