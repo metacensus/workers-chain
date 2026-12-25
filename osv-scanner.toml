@@ -1,6 +1,7 @@
 # The code of go-digest v1.0.0 is Apache-2.0 (its LICENSE); only its README and CONTRIBUTING.md are CC-BY-SA-4.0 (LICENSE.docs), and neither ships in a build.
 [[PackageOverrides]]
 name = "github.com/opencontainers/go-digest"
+version = "1.0.0"
 ecosystem = "Go"
 license.override = ["Apache-2.0"]
 
