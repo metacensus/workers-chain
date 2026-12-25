@@ -82,6 +82,7 @@ jobs:
   publish-infra:
     name: Publish worker-infra
     needs: publish-image
+    if: ${{ !cancelled() && needs.publish-image.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     permissions:
