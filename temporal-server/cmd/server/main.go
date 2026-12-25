@@ -30,7 +30,9 @@ import (
 // main entry point for the temporal server
 func main() {
 	app := buildCLI()
-	_ = app.Run(os.Args)
+	if err := app.Run(os.Args); err != nil {
+		stdlog.Fatal(err)
+	}
 }
 
 // buildCLI is the main entry point for the temporal server
@@ -100,7 +102,9 @@ func buildCLI() *cli.App {
 							"{{end}}{{range .Warnings}}  warning: {{.}}\n" +
 							"{{end}}",
 					))
-					_ = t.Execute(os.Stdout, result)
+					if err := t.Execute(os.Stdout, result); err != nil {
+						return err
+					}
 				}
 				if total > 0 {
 					return fmt.Errorf("%d total errors", total)

@@ -433,7 +433,7 @@ func GenerateCSR(privateKeyPEM []byte, csrInfo *api.CSRInfo) ([]byte, error) {
 	if err != nil {
 		return nil, fmt.Errorf("%w: failed to create temp dir: %v", ErrGenCSR, err)
 	}
-	defer os.RemoveAll(homeDir)
+	defer os.RemoveAll(homeDir) //nolint:errcheck // a temp dir left behind must not fail the CSR it served
 
 	cspClient := &lib.Client{
 		HomeDir: homeDir,
