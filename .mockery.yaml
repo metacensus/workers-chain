@@ -25,13 +25,6 @@ packages:
     interfaces:
       VaultActivities:
 
-  # S3 Provider v1
-  github.com/metacensus/workers-chain/gen/aws/s3/v1:
-    config:
-      dir: "mocks/aws/s3/v1"
-    interfaces:
-      S3ProviderActivities:
-
   # Temporal Admin v1
   github.com/metacensus/workers-chain/gen/temporal/v1:
     config:
@@ -107,14 +100,6 @@ packages:
       outpkg: "secretsv1"
     interfaces:
       SecretProvider:
-
-  # S3 client (for testing S3 activities)
-  github.com/metacensus/workers-chain/lib/aws/s3/v1:
-    config:
-      dir: "mocks/aws/s3/v1"
-      outpkg: "s3v1"
-    interfaces:
-      S3Client:
 
   # NOTE: Terraform client mocks will be added once implementations are created
 

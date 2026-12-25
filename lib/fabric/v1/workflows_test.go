@@ -1644,7 +1644,7 @@ func TestDeployCertificateAuthorityOwnershipRejection(t *testing.T) {
 // TestDeployCertificateAuthorityTlsRoot_KeepsCurrentCertificates asserts that
 // redeploying a root CA keeps its current self-signed certificates: re-minting
 // them left the running CA serving certificates its clients no longer trusted,
-// so a rerun failed enrollment (#35).
+// so a rerun failed enrollment.
 func TestDeployCertificateAuthorityTlsRoot_KeepsCurrentCertificates(t *testing.T) {
 	for _, current := range []bool{true, false} {
 		t.Run(map[bool]string{true: "current", false: "not current"}[current], func(t *testing.T) {

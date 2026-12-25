@@ -439,7 +439,7 @@ This allows rotating Org CA signing capabilities without affecting mTLS infrastr
 ## Related Documentation
 
 - [Implementation notes](#implementation-notes) — Known constraints and bootstrap behavior
-- [Certificate matrix](#certificate-matrix) — Complete certificate matrix (formerly `certs.csv`)
+- [Certificate matrix](#certificate-matrix) — Complete certificate matrix
 - [bootstrap-workflows.md](./bootstrap-workflows.md) — Fabric shard bootstrap workflow design
 - [create-channel-workflows.md](./create-channel-workflows.md) — Channel creation after bootstrap
 - [temporal-README.md](../temporal-README.md) — Workflow patterns

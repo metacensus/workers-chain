@@ -359,8 +359,8 @@ func TestTLSEnrollmentCommonName(t *testing.T) {
 	}
 }
 
-// TestTLSEnrollmentCommonName_DistinctOwners is the #4 regression: two orgs whose
-// CAs share the operator TLS CA must present distinct enrollment CNs, or their
+// TestTLSEnrollmentCommonName_DistinctOwners pins that two orgs whose
+// CAs share the operator TLS CA present distinct enrollment CNs, or their
 // registry records clobber each other.
 func TestTLSEnrollmentCommonName_DistinctOwners(t *testing.T) {
 	orgA := workerconfig.NewOrgConfig("org-a")
@@ -954,7 +954,7 @@ func TestCreateIdentityWorkflow(t *testing.T) {
 
 // TestIssueCertificate_KeepsCurrentCertificate asserts that a rerun keeps a
 // stored certificate that is still current instead of issuing and storing a
-// new one, which the running server would never load (#35). It covers the
+// new one, which the running server would never load. It covers the
 // local branch (SignCsr) and the foreign one (SignCertificate over Nexus,
 // which is not even registered when the certificate is current).
 func TestIssueCertificate_KeepsCurrentCertificate(t *testing.T) {

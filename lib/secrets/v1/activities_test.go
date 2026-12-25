@@ -628,7 +628,7 @@ func TestStoreCertificateActivity(t *testing.T) {
 // TestCheckCertificateActivity verifies that a stored certificate is kept only
 // when it certifies the stored key, names the subject and every host, and has
 // enough validity left; an absent one reads as "issue", and a fetch failure is
-// an error rather than a reason to issue a new certificate (#35).
+// an error rather than a reason to issue a new certificate.
 func TestCheckCertificateActivity(t *testing.T) {
 	keyRef := testSecretRef("fabric/shard/org1/keys/ca/org/root/tls")
 	certRef := testSecretRef("fabric/shard/org1/certs/ca/org/root/tls")

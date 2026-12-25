@@ -32,7 +32,7 @@ const coreYAMLVM = `vm:
 // TestPeerChart_NoDockerHealthCheck renders the peer chart as the worker does
 // and runs the peer container's startup script against a core.yaml shaped like
 // the image's: vm.endpoint must come out empty, or the peer registers a Docker
-// health check and /healthz answers 503 in a pod with no Docker socket (#38).
+// health check and /healthz answers 503 in a pod with no Docker socket.
 // An empty CORE_VM_ENDPOINT does not do it: Fabric's Viper ignores empty
 // variables.
 func TestPeerChart_NoDockerHealthCheck(t *testing.T) {

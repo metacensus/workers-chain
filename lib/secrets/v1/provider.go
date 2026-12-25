@@ -144,14 +144,3 @@ func NewVaultRef(path string) *pb.SecretRef {
 		}},
 	}
 }
-
-// NewVaultRefWithVersion creates a SecretRef for a Vault path with version
-func NewVaultRefWithVersion(path string, version int64) *pb.SecretRef {
-	return &pb.SecretRef{
-		Type: TypeVault,
-		Ref: &structpb.Struct{Fields: map[string]*structpb.Value{
-			"path":    structpb.NewStringValue(path),
-			"version": structpb.NewNumberValue(float64(version)),
-		}},
-	}
-}

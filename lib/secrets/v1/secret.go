@@ -60,19 +60,6 @@ func FromCertificate(cert *Certificate) Secret {
 	}
 }
 
-// FromIdentityCredentials creates a Secret from IdentityCredentials
-func FromIdentityCredentials(creds *IdentityCredentials) Secret {
-	secret := Secret{
-		"private_key": string(creds.PrivateKey),
-		"public_key":  string(creds.PublicKey),
-		"certificate": string(creds.Certificate),
-	}
-	if len(creds.CAChain) > 0 {
-		secret["ca_chain"] = string(creds.CAChain)
-	}
-	return secret
-}
-
 // Credentials extracts username/password credentials from the secret
 func (s Secret) Credentials() (*Credentials, error) {
 	username, ok := s["username"].(string)
@@ -116,7 +103,7 @@ func (s Secret) Certificate() (*Certificate, error) {
 			return nil, fmt.Errorf("missing or invalid certificate in secret")
 		}
 	}
-	// Chain is optional for backwards compatibility
+	// An empty or absent chain is the certificate alone.
 	chain := certificate // Default to certificate if no chain
 	if c, ok := s["chain"].(string); ok && c != "" {
 		chain = c
