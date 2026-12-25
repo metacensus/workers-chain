@@ -10,7 +10,6 @@ import (
 	"github.com/stretchr/testify/mock"
 	"go.temporal.io/sdk/testsuite"
 	"google.golang.org/protobuf/types/known/durationpb"
-	"google.golang.org/protobuf/types/known/structpb"
 )
 
 var (
@@ -50,19 +49,17 @@ func (m *mockSecretProvider) UpdateSecret(ctx context.Context, ref *pb.SecretRef
 
 // testSecretRef creates a valid SecretRef for testing
 func testSecretRef(path string) *pb.SecretRef {
-	ref, _ := structpb.NewStruct(map[string]interface{}{
-		"path": path,
-	})
-	return &pb.SecretRef{
-		Type: TypeVault,
-		Ref:  ref,
-	}
+	return NewVaultRef(path)
 }
 
 // validKeyPairSecret creates a valid key pair secret for testing CreateSelfSignedCertificate
-func validKeyPairSecret() Secret {
+func validKeyPairSecret(t *testing.T) Secret {
+	t.Helper()
 	// Generate a real key pair so we have valid PEM data
-	kp, _ := GenerateKeyPair()
+	kp, err := GenerateKeyPair()
+	if err != nil {
+		t.Fatalf("GenerateKeyPair: %v", err)
+	}
 	return FromKeyPair(kp)
 }
 
@@ -179,7 +176,7 @@ func TestEnsurePasswordActivity(t *testing.T) {
 // generation + store, and any other fetch error is fatal so a possibly-valid
 // key is never clobbered.
 func TestEnsureKeyPairActivity(t *testing.T) {
-	existingKey := validKeyPairSecret()
+	existingKey := validKeyPairSecret(t)
 
 	tests := []struct {
 		name        string
@@ -283,7 +280,7 @@ func TestEnsureKeyPairActivity(t *testing.T) {
 }
 
 func TestCreateSelfSignedCertificateActivity(t *testing.T) {
-	validKeySecret := validKeyPairSecret()
+	validKeySecret := validKeyPairSecret(t)
 
 	tests := []struct {
 		name        string

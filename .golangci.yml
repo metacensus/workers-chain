@@ -6,4 +6,18 @@ run:
 linters:
   default: none
   enable:
+    - errcheck
     - govet
+    - nolintlint
+  settings:
+    errcheck:
+      check-blank: true
+      exclude-functions:
+        # Closing a body already read, or abandoned on an error path, has no
+        # failure the caller could act on.
+        - (io.ReadCloser).Close
+        # A bootstrap client holds nothing to release; its Close returns nil.
+        - (github.com/metacensus/workers-chain/lib/fabric/certauth/v1.BootstrapClient).Close
+    nolintlint:
+      require-explanation: true
+      require-specific: true

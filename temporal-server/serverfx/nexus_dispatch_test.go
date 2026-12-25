@@ -144,13 +144,13 @@ func startServer(t *testing.T) *testServer {
 	if err := s.Start(); err != nil {
 		t.Fatal(err)
 	}
-	t.Cleanup(func() { _ = s.Stop() })
+	t.Cleanup(func() { _ = s.Stop() }) //nolint:errcheck // teardown after the test has reached its verdict
 
 	conn, err := grpc.NewClient(cfg.PublicClient.HostPort, grpc.WithTransportCredentials(insecure.NewCredentials()))
 	if err != nil {
 		t.Fatal(err)
 	}
-	t.Cleanup(func() { _ = conn.Close() })
+	t.Cleanup(func() { _ = conn.Close() }) //nolint:errcheck // teardown after the test has reached its verdict
 
 	request := &operatorservice.CreateNexusEndpointRequest{
 		Spec: &nexuspb.EndpointSpec{
@@ -197,7 +197,7 @@ func (s *testServer) pollOnce(ctx context.Context) <-chan *workflowservice.PollN
 			out <- nil
 			return
 		}
-		_, _ = s.workflow.RespondNexusTaskCompleted(ctx, &workflowservice.RespondNexusTaskCompletedRequest{
+		_, err = s.workflow.RespondNexusTaskCompleted(ctx, &workflowservice.RespondNexusTaskCompletedRequest{
 			Namespace: targetNamespace,
 			Identity:  "test-worker",
 			TaskToken: res.GetTaskToken(),
@@ -207,6 +207,10 @@ func (s *testServer) pollOnce(ctx context.Context) <-chan *workflowservice.PollN
 				}},
 			}},
 		})
+		if err != nil {
+			out <- nil
+			return
+		}
 		out <- res
 	}()
 	return out

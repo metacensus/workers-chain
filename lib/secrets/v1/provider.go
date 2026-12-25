@@ -137,23 +137,21 @@ var _ SecretProvider = (*secretProvider)(nil)
 
 // NewVaultRef creates a SecretRef for a Vault path
 func NewVaultRef(path string) *pb.SecretRef {
-	ref, _ := structpb.NewStruct(map[string]interface{}{
-		"path": path,
-	})
 	return &pb.SecretRef{
 		Type: TypeVault,
-		Ref:  ref,
+		Ref: &structpb.Struct{Fields: map[string]*structpb.Value{
+			"path": structpb.NewStringValue(path),
+		}},
 	}
 }
 
 // NewVaultRefWithVersion creates a SecretRef for a Vault path with version
 func NewVaultRefWithVersion(path string, version int64) *pb.SecretRef {
-	ref, _ := structpb.NewStruct(map[string]interface{}{
-		"path":    path,
-		"version": version,
-	})
 	return &pb.SecretRef{
 		Type: TypeVault,
-		Ref:  ref,
+		Ref: &structpb.Struct{Fields: map[string]*structpb.Value{
+			"path":    structpb.NewStringValue(path),
+			"version": structpb.NewNumberValue(float64(version)),
+		}},
 	}
 }
