@@ -1,0 +1,5 @@
+# github.com/cactus/go-statsd-client/statsd is a nested module, so deps.dev reads it as UNKNOWN; LICENSE.md at the root of cactus/go-statsd-client at commit cb0885a1018c is the MIT license.
+[[PackageOverrides]]
+name = "github.com/cactus/go-statsd-client/statsd"
+ecosystem = "Go"
+license.override = ["MIT"]
