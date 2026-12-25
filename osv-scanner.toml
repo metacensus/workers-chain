@@ -9,3 +9,10 @@ license.override = ["Apache-2.0"]
 name = "github.com/jmbarzee/fabric-ca"
 ecosystem = "Go"
 license.override = ["Apache-2.0"]
+
+# deps.dev reads github.com/bergundy/nexus-proto-annotations as UNKNOWN and its module ships no LICENSE file; the generated code under gen/ imports it until it moves to the MIT-licensed nexus-rpc annotations (metacensus/workers-chain#106).
+[[PackageOverrides]]
+name = "github.com/bergundy/nexus-proto-annotations"
+ecosystem = "Go"
+ignore = true
+reason = "upstream carries no license; moving gen/ to the MIT-licensed nexus-rpc annotations is metacensus/workers-chain#106"
