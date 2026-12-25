@@ -11,9 +11,6 @@ $(error could not read the Go version from go.mod; refusing to run unpinned)
 endif
 TOOL_PATH := PATH="$(CURDIR)/.bin:$$PATH"
 
-GOLANGCI_LINT_VERSION := v2.14.0
-WORKFLOWCHECK_VERSION := v0.7.0
-DEADCODE_VERSION := v0.52.0
 # Run through npx at this version, as library-temporal-kube does, so no install step can drift.
 TWF_VERSION := 0.16.0
 TWF := npx -y @temporal-architect/twf@$(TWF_VERSION)
@@ -39,14 +36,9 @@ install-tools-gen:
 	@mkdir -p .bin
 	@GOTOOLCHAIN=$(GEN_TOOLCHAIN) GOBIN=$(CURDIR)/.bin go install tool
 
-## install-tools-lint — install golangci-lint, workflowcheck and deadcode into .bin
+## install-tools-lint — install golangci-lint, workflowcheck and deadcode from tools/go.mod into .bin
 install-tools-lint: install-tools-gen
-	@test -x $(CURDIR)/.bin/golangci-lint || \
-		GOTOOLCHAIN=$(GEN_TOOLCHAIN) GOBIN=$(CURDIR)/.bin go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@$(GOLANGCI_LINT_VERSION)
-	@test -x $(CURDIR)/.bin/workflowcheck || \
-		GOTOOLCHAIN=$(GEN_TOOLCHAIN) GOBIN=$(CURDIR)/.bin go install go.temporal.io/sdk/contrib/tools/workflowcheck@$(WORKFLOWCHECK_VERSION)
-	@test -x $(CURDIR)/.bin/deadcode || \
-		GOTOOLCHAIN=$(GEN_TOOLCHAIN) GOBIN=$(CURDIR)/.bin go install golang.org/x/tools/cmd/deadcode@$(DEADCODE_VERSION)
+	@cd tools && GOWORK=off GOTOOLCHAIN=$(GEN_TOOLCHAIN) GOBIN=$(CURDIR)/.bin go install tool
 
 ## proto — regenerate protobuf code
 proto: install-tools-gen
@@ -99,11 +91,12 @@ lint: lint-proto-check install-tools-lint
 		test -z "$$out" || { echo "$$out"; exit 1; }
 	@cd temporal-server && GOWORK=off GOTOOLCHAIN=$(GEN_TOOLCHAIN) $(TOOL_PATH) golangci-lint run ./...
 
-## tidy-check — go mod tidy leaves both modules' go.mod and go.sum unchanged
+## tidy-check — go mod tidy leaves every module's go.mod and go.sum unchanged
 tidy-check:
 	@GOTOOLCHAIN=$(GEN_TOOLCHAIN) go mod tidy
+	@cd tools && GOWORK=off GOTOOLCHAIN=$(GEN_TOOLCHAIN) go mod tidy
 	@cd temporal-server && GOWORK=off GOTOOLCHAIN=$(GEN_TOOLCHAIN) go mod tidy
-	@git diff --exit-code -- go.mod go.sum temporal-server/go.mod temporal-server/go.sum || (echo 'go.mod dirty; run go mod tidy' && exit 1)
+	@git diff --exit-code -- go.mod go.sum tools/go.mod tools/go.sum temporal-server/go.mod temporal-server/go.sum || (echo 'go.mod dirty; run go mod tidy' && exit 1)
 
 ## check — proto/mocks freshness, twf design, helm lint, tidy, lint, unit tests
 check: shared lint

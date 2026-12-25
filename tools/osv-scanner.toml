@@ -1,0 +1,7 @@
+# chroma v2.27.0 reaches this module through golangci-lint and never ships in a worker build; its code is MIT (COPYING), and only the Liberation Mono font its SVG formatter embeds is OFL-1.1.
+[[PackageOverrides]]
+name = "github.com/alecthomas/chroma/v2"
+version = "2.27.0"
+ecosystem = "Go"
+license.ignore = true
+reason = "a linter's dependency, never in a worker build; its code is MIT and only an embedded font is OFL-1.1"
