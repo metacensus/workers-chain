@@ -22,7 +22,7 @@ import (
 //
 //   - A **foreign** (cross-owner) TLS issuer — the operator's shared TLS CA, at which
 //     every org's identities enroll — is namespaced by appending the owner as the
-//     final "@"-segment (certificate-authority-org-int@org1). This is the #4 fix.
+//     final "@"-segment (certificate-authority-org-int@org1).
 //   - A **local** issuer that signs both this identity's signing and TLS certs gets
 //     the historical "-tls" suffix so the two enrollments don't collide.
 //

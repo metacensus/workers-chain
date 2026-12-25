@@ -262,10 +262,20 @@ func TestVaultClient_ErrorHandling(t *testing.T) {
 	if err != nil {
 		t.Fatalf("failed to start vault container: %v", err)
 	}
-	defer container.Terminate(ctx)
+	defer func() {
+		if err := container.Terminate(ctx); err != nil {
+			t.Logf("failed to terminate container: %v", err)
+		}
+	}()
 
-	host, _ := container.Host(ctx)
-	port, _ := container.MappedPort(ctx, "8200")
+	host, err := container.Host(ctx)
+	if err != nil {
+		t.Fatalf("failed to get container host: %v", err)
+	}
+	port, err := container.MappedPort(ctx, "8200")
+	if err != nil {
+		t.Fatalf("failed to get container port: %v", err)
+	}
 	vaultAddr := fmt.Sprintf("http://%s:%s", host, port.Port())
 
 	t.Run("unauthorized token returns error", func(t *testing.T) {

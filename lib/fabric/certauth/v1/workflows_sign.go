@@ -63,7 +63,7 @@ func (w *signCertificateWorkflow) validate() error {
 	if profile := req.GetProfile(); profile == profileCA {
 		return fmt.Errorf("%w: profile %q", ErrPrivilegedRequest, profile)
 	}
-	for attribute := range req.GetAttributes() {
+	for _, attribute := range workflow.DeterministicKeys(req.GetAttributes()) {
 		if isPrivilegedFabricCAAttribute(attribute) {
 			return fmt.Errorf("%w: attribute %q", ErrPrivilegedRequest, attribute)
 		}

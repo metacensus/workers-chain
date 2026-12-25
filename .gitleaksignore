@@ -1,0 +1,17 @@
+# Test fixtures: placeholder PEM headers around "fake", "test-private-key" or a truncated "MIIE...", not key material.
+7c15bea384a48711dfdb63578c4d1b06b2bcd8e0:temporal/lib/workflows/fabric/certauth/v1/activities_test.go:private-key:47
+787df017ef6b2f7d1836809eac94d8356b32c73d:temporal/lib/workflows/crypto/v1/workflows_test.go:private-key:323
+787df017ef6b2f7d1836809eac94d8356b32c73d:temporal/lib/workflows/crypto/v1/workflows_test.go:private-key:418
+787df017ef6b2f7d1836809eac94d8356b32c73d:temporal/lib/workflows/crypto/v1/workflows_test.go:private-key:440
+6b3dc63f3442525b96543b6a177a5e0d6357840f:temporal/lib/workflows/crypto/v1/workflows_test.go:private-key:169
+6b3dc63f3442525b96543b6a177a5e0d6357840f:temporal/lib/workflows/crypto/v1/workflows_test.go:private-key:211
+12675a838e727019c8673a8c22b7aef01edfd756:temporal/workflows/fabric/identity/v1/activities_test.go:private-key:181
+
+# Test fixtures: placeholder secret values such as "generated-secret-abc123".
+ac6b466ea27a8798dca8750baf3a8b01f814b438:temporal/lib/workflows/fabric/identity/v1/bootstrap_workflows_test.go:generic-api-key:64
+12675a838e727019c8673a8c22b7aef01edfd756:temporal/workflows/fabric/identity/v1/workflows_test.go:generic-api-key:372
+
+# Generated code: the names of the vault fetch-secret workflow and activity, not secrets.
+b3a4e1ef963736f2808c0abbb81901af9687aaa8:temporal/gen/workflows/vault/v1/vault_temporal.pb.go:generic-api-key:30
+12675a838e727019c8673a8c22b7aef01edfd756:temporal/gen/workflows/vault/v1/vault_temporal.pb.go:generic-api-key:35
+12675a838e727019c8673a8c22b7aef01edfd756:temporal/gen/workflows/vault/v1/vault_temporal.pb.go:generic-api-key:41

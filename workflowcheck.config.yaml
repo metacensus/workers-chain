@@ -1,0 +1,8 @@
+# Functions workflowcheck flags that return the same output for the same input.
+decls:
+  # Renders a generated child workflow's ID from its input: the input's
+  # protojson is decoded into a map and queried, so only the map's contents,
+  # never its order, reach the ID.
+  github.com/cludden/protoc-gen-go-temporal/pkg/expression.EvalExpression: false
+  # Renders Helm values passed to an activity: the YAML encoder sorts map keys.
+  sigs.k8s.io/yaml.Marshal: false

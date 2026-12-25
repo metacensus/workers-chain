@@ -172,36 +172,6 @@ func DefaultResourceConfig(component string) ResourceConfig {
 	}
 }
 
-// DefaultReadinessProbeConfig returns sensible defaults for readiness probes
-func DefaultReadinessProbeConfig(component string, port int) ReadinessProbeConfig {
-	path := "/"
-	if component == "couchdb" {
-		path = "/_up"
-	}
-
-	probe := ReadinessProbeConfig{}
-	probe.HTTPGet.Path = path
-	probe.HTTPGet.Port = port
-	probe.InitialDelaySeconds = 10
-	probe.PeriodSeconds = 5
-
-	return probe
-}
-
-// DefaultMSPConfig returns sensible defaults for MSP configuration
-func DefaultMSPConfig() MSPConfig {
-	msp := MSPConfig{
-		BasePath: "/etc/hyperledger/fabric/msp",
-	}
-	msp.Paths.Signcerts = "/etc/hyperledger/fabric/msp/signcerts/cert.pem"
-	msp.Paths.Keystore = "/etc/hyperledger/fabric/msp/keystore/key.pem"
-	msp.Paths.Cacerts = "/etc/hyperledger/fabric/msp/cacerts/ca.pem"
-	msp.CSI.Enabled = false
-	msp.CSI.SecretProviderClassName = ""
-
-	return msp
-}
-
 // DefaultCommonLabels returns sensible defaults for common Kubernetes labels
 func DefaultCommonLabels() CommonLabels {
 	return CommonLabels{

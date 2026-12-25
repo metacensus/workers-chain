@@ -72,7 +72,7 @@ func TestPostgresClient_Operations(t *testing.T) {
 		if err != nil {
 			t.Fatalf("failed to create client: %v", err)
 		}
-		defer client.Close(ctx)
+		closeAtCleanup(t, ctx, client)
 	})
 
 	t.Run("success - exec creates table", func(t *testing.T) {
@@ -80,7 +80,7 @@ func TestPostgresClient_Operations(t *testing.T) {
 		if err != nil {
 			t.Fatalf("failed to create client: %v", err)
 		}
-		defer client.Close(ctx)
+		closeAtCleanup(t, ctx, client)
 
 		err = client.Exec(ctx, `CREATE TABLE IF NOT EXISTS test_exec (id SERIAL PRIMARY KEY, name TEXT)`)
 		if err != nil {
@@ -93,7 +93,7 @@ func TestPostgresClient_Operations(t *testing.T) {
 		if err != nil {
 			t.Fatalf("failed to create client: %v", err)
 		}
-		defer client.Close(ctx)
+		closeAtCleanup(t, ctx, client)
 
 		// Ensure table exists
 		err = client.Exec(ctx, `CREATE TABLE IF NOT EXISTS test_insert (id SERIAL PRIMARY KEY, value TEXT)`)
@@ -112,7 +112,7 @@ func TestPostgresClient_Operations(t *testing.T) {
 		if err != nil {
 			t.Fatalf("failed to create client: %v", err)
 		}
-		defer client.Close(ctx)
+		closeAtCleanup(t, ctx, client)
 
 		// Setup test data
 		err = client.Exec(ctx, `CREATE TABLE IF NOT EXISTS test_query (id SERIAL PRIMARY KEY, name TEXT)`)
@@ -149,7 +149,7 @@ func TestPostgresClient_Operations(t *testing.T) {
 		if err != nil {
 			t.Fatalf("failed to create client: %v", err)
 		}
-		defer client.Close(ctx)
+		closeAtCleanup(t, ctx, client)
 
 		// Setup test data
 		err = client.Exec(ctx, `CREATE TABLE IF NOT EXISTS test_queryrow (id SERIAL PRIMARY KEY, value INT)`)
@@ -177,7 +177,7 @@ func TestPostgresClient_Operations(t *testing.T) {
 		if err != nil {
 			t.Fatalf("failed to create client: %v", err)
 		}
-		defer client.Close(ctx)
+		closeAtCleanup(t, ctx, client)
 
 		tx, err := client.Begin(ctx)
 		if err != nil {
@@ -195,7 +195,7 @@ func TestPostgresClient_Operations(t *testing.T) {
 		if err != nil {
 			t.Fatalf("failed to create client: %v", err)
 		}
-		defer client.Close(ctx)
+		closeAtCleanup(t, ctx, client)
 
 		// Setup table
 		err = client.Exec(ctx, `CREATE TABLE IF NOT EXISTS test_tx_commit (id SERIAL PRIMARY KEY, data TEXT)`)
@@ -231,7 +231,7 @@ func TestPostgresClient_Operations(t *testing.T) {
 		if err != nil {
 			t.Fatalf("failed to create client: %v", err)
 		}
-		defer client.Close(ctx)
+		closeAtCleanup(t, ctx, client)
 
 		// Setup table with unique constraint for testing
 		tableName := fmt.Sprintf("test_tx_rollback_%d", time.Now().UnixNano())
@@ -272,7 +272,7 @@ func TestPostgresClient_Operations(t *testing.T) {
 		if err != nil {
 			t.Fatalf("failed to create client: %v", err)
 		}
-		defer client.Close(ctx)
+		closeAtCleanup(t, ctx, client)
 
 		err = client.Exec(ctx, `INVALID SQL STATEMENT`)
 		if err == nil {
@@ -285,7 +285,7 @@ func TestPostgresClient_Operations(t *testing.T) {
 		if err != nil {
 			t.Fatalf("failed to create client: %v", err)
 		}
-		defer client.Close(ctx)
+		closeAtCleanup(t, ctx, client)
 
 		_, err = client.Query(ctx, `SELECT * FROM nonexistent_table_xyz`)
 		if err == nil {
@@ -312,6 +312,16 @@ func TestPostgresClient_ConnectionError(t *testing.T) {
 		_, err := NewPostgresClient(config)
 		if err == nil {
 			t.Fatal("expected connection error, got nil")
+		}
+	})
+}
+
+// closeAtCleanup closes client when the test ends, failing it if Close does.
+func closeAtCleanup(t *testing.T, ctx context.Context, client PostgresClient) {
+	t.Helper()
+	t.Cleanup(func() {
+		if err := client.Close(ctx); err != nil {
+			t.Errorf("Close() error = %v", err)
 		}
 	})
 }

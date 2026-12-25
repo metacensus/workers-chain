@@ -698,7 +698,7 @@ type SecretsActivities interface {
 	// key_ref's key, naming common_name and every host in hosts, with at least
 	// min_remaining of validity left. Issuers call it before issuing, so a rerun
 	// keeps the certificate a running server already serves instead of storing
-	// a new one it will never load (#35). An absent certificate is not current;
+	// a new one it will never load. An absent certificate is not current;
 	// any other fetch failure is an error.
 	CheckCertificate(ctx context.Context, req *CheckCertificateInput) (*CheckCertificateOutput, error)
 
@@ -774,7 +774,7 @@ func (f *CheckCertificateFuture) Select(sel workflow.Selector, fn func(*CheckCer
 // key_ref's key, naming common_name and every host in hosts, with at least
 // min_remaining of validity left. Issuers call it before issuing, so a rerun
 // keeps the certificate a running server already serves instead of storing
-// a new one it will never load (#35). An absent certificate is not current;
+// a new one it will never load. An absent certificate is not current;
 // any other fetch failure is an error.
 func CheckCertificate(ctx workflow.Context, req *CheckCertificateInput, options ...*CheckCertificateActivityOptions) (*CheckCertificateOutput, error) {
 	return CheckCertificateAsync(ctx, req, options...).Get(ctx)
@@ -784,7 +784,7 @@ func CheckCertificate(ctx workflow.Context, req *CheckCertificateInput, options 
 // key_ref's key, naming common_name and every host in hosts, with at least
 // min_remaining of validity left. Issuers call it before issuing, so a rerun
 // keeps the certificate a running server already serves instead of storing
-// a new one it will never load (#35). An absent certificate is not current;
+// a new one it will never load. An absent certificate is not current;
 // any other fetch failure is an error.
 func CheckCertificateAsync(ctx workflow.Context, req *CheckCertificateInput, options ...*CheckCertificateActivityOptions) *CheckCertificateFuture {
 	var o *CheckCertificateActivityOptions
@@ -811,7 +811,7 @@ func CheckCertificateAsync(ctx workflow.Context, req *CheckCertificateInput, opt
 // key_ref's key, naming common_name and every host in hosts, with at least
 // min_remaining of validity left. Issuers call it before issuing, so a rerun
 // keeps the certificate a running server already serves instead of storing
-// a new one it will never load (#35). An absent certificate is not current;
+// a new one it will never load. An absent certificate is not current;
 // any other fetch failure is an error.
 func CheckCertificateLocal(ctx workflow.Context, req *CheckCertificateInput, options ...*CheckCertificateLocalActivityOptions) (*CheckCertificateOutput, error) {
 	return CheckCertificateLocalAsync(ctx, req, options...).Get(ctx)
@@ -821,7 +821,7 @@ func CheckCertificateLocal(ctx workflow.Context, req *CheckCertificateInput, opt
 // key_ref's key, naming common_name and every host in hosts, with at least
 // min_remaining of validity left. Issuers call it before issuing, so a rerun
 // keeps the certificate a running server already serves instead of storing
-// a new one it will never load (#35). An absent certificate is not current;
+// a new one it will never load. An absent certificate is not current;
 // any other fetch failure is an error.
 func CheckCertificateLocalAsync(ctx workflow.Context, req *CheckCertificateInput, options ...*CheckCertificateLocalActivityOptions) *CheckCertificateFuture {
 	var o *CheckCertificateLocalActivityOptions
