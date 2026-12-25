@@ -1,6 +1,6 @@
-.PHONY: help check proto mocks gen lint-proto-check breaking docker-build test fmt vet \
-	install-tools-gen install-tools-lint lint release latest \
-	fmt-check tidy-check hooks generated-paths docker-build-temporal-server
+.PHONY: check proto mocks gen lint-proto-check breaking docker-build test fmt vet \
+	install-tools-gen install-tools-lint lint \
+	fmt-check tidy-check generated-paths docker-build-temporal-server shared release-guard
 
 .DEFAULT_GOAL := help
 
@@ -16,8 +16,21 @@ GOLANGCI_LINT_VERSION := v2.14.0
 TWF_VERSION := 0.16.0
 TWF := npx -y @temporal-architect/twf@$(TWF_VERSION)
 
-help:
-	@awk -F' — ' '/^## /{ sub(/^## /, ""); printf "  make %-22s %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
+# help, hooks, latest and release come from metacensus/skills' make/release.mk
+# at this commit; make fetches it into the gitignored .shared/ when it is missing.
+SHARED_REF      := 7e91843ab5a55d55c1b59f9fd2898996aa083c40
+SHARED          := .shared/$(SHARED_REF)
+HOOKS_DIR       := .githooks
+RELEASE_CONFIRM := About to tag and push $$TAG, which publishes the three worker images and temporal-server.
+# No default: a release names its TYPE or VERSION.
+TYPE            ?=
+-include $(SHARED)/release.mk
+
+## shared — fetch the shared make fragment at SHARED_REF
+shared: $(SHARED)/release.mk
+
+$(SHARED)/release.mk:
+	mkdir -p $(@D) && curl -fsSL https://raw.githubusercontent.com/metacensus/skills/$(SHARED_REF)/make/release.mk -o $@.tmp && mv $@.tmp $@
 
 ## install-tools-gen — install buf and protoc plugins into .bin
 install-tools-gen:
@@ -81,7 +94,7 @@ tidy-check:
 	@git diff --exit-code -- go.mod go.sum temporal-server/go.mod temporal-server/go.sum || (echo 'go.mod dirty; run go mod tidy' && exit 1)
 
 ## check — proto/mocks freshness, twf design, helm lint, tidy, lint, unit tests
-check: lint
+check: shared lint
 	@$(TOOL_PATH) buf generate
 	@git diff --exit-code -- gen proto || (echo 'proto gen dirty; run make proto' && exit 1)
 	@GOWORK=off GOTOOLCHAIN=$(GEN_TOOLCHAIN) go generate -run mockery
@@ -111,16 +124,14 @@ docker-build-temporal-server:
 	@v=$$(cd temporal-server && GOWORK=off go list -m -f '{{.Version}}' go.temporal.io/server | sed 's/^v//'); \
 	docker build --provenance=false --build-arg TEMPORAL_VERSION=$$v -t docker.io/metacensus/temporal-server:$$v temporal-server
 
-## release — tag and push VERSION=x.y.z or the next TYPE=major|minor|patch; prompts unless YES=1
-release:
+# What `gen` writes, named once so `check` and the pre-commit hook agree.
+generated-paths:
+	@echo gen proto/README.md mocks
+
+## release-guard — fetch origin's tags, then refuse a release while the tree is dirty or HEAD is off origin/main
+release-guard:
 	@set -e; \
 	git fetch -q --tags origin main; \
-	VERSION=$$(./scripts/version.sh "$(VERSION)" "$(TYPE)"); \
-	TAG="v$$VERSION"; \
-	if git ls-remote --exit-code --tags origin "refs/tags/$$TAG" >/dev/null 2>&1; then \
-		echo "Error: Tag $$TAG already exists on origin"; \
-		exit 1; \
-	fi; \
 	if [ -n "$$(git status --porcelain)" ]; then \
 		echo "Error: working tree is dirty; commit or clean it before releasing"; \
 		exit 1; \
@@ -128,30 +139,4 @@ release:
 	if ! git merge-base --is-ancestor HEAD origin/main; then \
 		echo "Error: HEAD is not on origin/main; refusing to tag"; \
 		exit 1; \
-	fi; \
-	echo "About to tag and push $$TAG, which publishes the three worker images and temporal-server."; \
-	if [ "$(YES)" != "1" ]; then \
-		if [ -t 0 ]; then \
-			printf "Proceed? [y/N] "; read -r reply; \
-			case "$$reply" in y|Y|yes|YES) ;; *) echo "Aborted."; exit 1;; esac; \
-		else \
-			echo "Refusing to release non-interactively; pass YES=1 if you mean it."; \
-			exit 1; \
-		fi; \
-	fi; \
-	git tag -a "$$TAG" -m "Release $$VERSION" && \
-	git push origin "$$TAG" && \
-	echo "Released: $$TAG"
-
-## latest — print the most recent version tag
-latest:
-	@bash -c '. scripts/version.sh && v=$$(get_latest_version) && [ -n "$$v" ] && echo v$$v || true'
-
-## hooks — opt in to the pre-commit and pre-push hooks (opt out: git config --unset core.hooksPath)
-hooks:
-	git config core.hooksPath .githooks
-	@echo "core.hooksPath set to .githooks"
-
-# What `gen` writes, named once so `check` and the pre-commit hook agree.
-generated-paths:
-	@echo gen proto/README.md mocks
+	fi

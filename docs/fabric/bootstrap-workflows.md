@@ -120,7 +120,7 @@ Nexus operation is `SignCertificate`, and it carries a **public CSR only**.
 
 ## Nexus Authorization
 
-**Status: 🔴 Gate not deployed.** metacensus/terraform runs upstream `temporalio/server` with its default authorizer, and every worker dials the frontend in plaintext, so neither the mTLS identity nor the Nexus allowlist below is in force; only the handlers' payload checks hold. The design below, and `temporal-server/`, stand until the chain needs the gate again.
+**Status: 🔴 Gate not deployed.** The deployment runs upstream `temporalio/server` with its default authorizer, and every worker dials the frontend in plaintext, so neither the mTLS identity nor the Nexus allowlist below is in force; only the handlers' payload checks hold. The design below, and `temporal-server/`, stand until the chain needs the gate again.
 
 Temporal Cloud has per-endpoint caller-namespace allowlists. Self-hosted does not — the supported path is a compile-time [Authorizer](https://docs.temporal.io/self-hosted-guide/security#authorizer-plugin) injected into a custom Temporal server binary ([docs](https://docs.temporal.io/nexus/security)). Runtime-loadable auth plugins are not supported.
 
@@ -220,10 +220,10 @@ Live negatives (re-run 2026-08-26 after deploying the registry gate):
 
 The two seams: history binds **caller→endpoint** (and logs `nexus endpoint denied for caller namespace` with caller + endpoint tags); frontend dispatch binds **endpoint→payload** and logs `nexus dispatch denied` with a full reason string. Handler policy remains defense in depth.
 
-Remaining (metacensus/infra#43):
+Remaining:
 
 - [x] **Narrow Nexus registration** — fabric worker: `BootstrapFabric` + `SignCertificate` only; shard worker: `BootstrapShard` only; infra already `CreateAccess` only ✅
-- [x] **Land PR** — metacensus/infra#51 merged
+- [x] **Land PR** — merged
 - [ ] **CN/SAN namespacing** — scope leaf subject (CN/SAN) to the declared requester on the CreateCertificate path
 
 Code lives in this repository's [`temporal-server/`](../../temporal-server/) (gate) and `lib/` (handler policy). Ownership boundary: [OWNERSHIP.md P2](../strategy/OWNERSHIP.md#p2--local-call--my-resources-nexus--someone-elses).
