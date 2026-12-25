@@ -629,7 +629,7 @@ func TestCreateDeploymentWorkflow_Execute(t *testing.T) {
 // TestCreateDeploymentWorkflow_WaitsForWorkloads asserts that a peer's or
 // orderer's deploy completes only once what it applied is Ready, and fails at
 // the wait's timeout otherwise, so BootstrapShard cannot report a shard whose
-// peers and orderers never started (#39). Other components do not wait.
+// peers and orderers never started. Other components do not wait.
 func TestCreateDeploymentWorkflow_WaitsForWorkloads(t *testing.T) {
 	statefulSet := &kubepb.ResourceIdentifier{ApiVersion: "apps/v1", Kind: "StatefulSet", Name: "peer0", Namespace: "fabric-shard-" + testOrg}
 	tests := []struct {

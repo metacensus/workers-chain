@@ -12,6 +12,8 @@ endif
 TOOL_PATH := PATH="$(CURDIR)/.bin:$$PATH"
 
 GOLANGCI_LINT_VERSION := v2.14.0
+WORKFLOWCHECK_VERSION := v0.7.0
+DEADCODE_VERSION := v0.52.0
 # Run through npx at this version, as library-temporal-kube does, so no install step can drift.
 TWF_VERSION := 0.16.0
 TWF := npx -y @temporal-architect/twf@$(TWF_VERSION)
@@ -37,10 +39,14 @@ install-tools-gen:
 	@mkdir -p .bin
 	@GOTOOLCHAIN=$(GEN_TOOLCHAIN) GOBIN=$(CURDIR)/.bin go install tool
 
-## install-tools-lint — install golangci-lint into .bin
+## install-tools-lint — install golangci-lint, workflowcheck and deadcode into .bin
 install-tools-lint: install-tools-gen
 	@test -x $(CURDIR)/.bin/golangci-lint || \
 		GOTOOLCHAIN=$(GEN_TOOLCHAIN) GOBIN=$(CURDIR)/.bin go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@$(GOLANGCI_LINT_VERSION)
+	@test -x $(CURDIR)/.bin/workflowcheck || \
+		GOTOOLCHAIN=$(GEN_TOOLCHAIN) GOBIN=$(CURDIR)/.bin go install go.temporal.io/sdk/contrib/tools/workflowcheck@$(WORKFLOWCHECK_VERSION)
+	@test -x $(CURDIR)/.bin/deadcode || \
+		GOTOOLCHAIN=$(GEN_TOOLCHAIN) GOBIN=$(CURDIR)/.bin go install golang.org/x/tools/cmd/deadcode@$(DEADCODE_VERSION)
 
 ## proto — regenerate protobuf code
 proto: install-tools-gen
@@ -80,11 +86,17 @@ test:
 	@GOTOOLCHAIN=$(GEN_TOOLCHAIN) go test ./...
 	@cd temporal-server && GOWORK=off GOTOOLCHAIN=$(GEN_TOOLCHAIN) go test ./...
 
-## lint — proto lint, fmt check, vet, golangci-lint, workers and temporal-server
+## lint — proto lint, fmt check, vet, golangci-lint, workflowcheck and deadcode (tests counted as roots), workers; temporal-server
 lint: lint-proto-check install-tools-lint
 	@test -z "$$(gofmt -l $$(git ls-files '*.go' | grep -v '^gen/') | tee /dev/stderr)"
 	@$(MAKE) vet
 	@GOTOOLCHAIN=$(GEN_TOOLCHAIN) $(TOOL_PATH) golangci-lint run ./cmd/... ./lib/...
+	@# workflowcheck's roots are ./cmd and ./lib, where the workflows are written; it follows
+	@# their calls into gen/, which is generated and holds none of its own, and temporal-server
+	@# is the Temporal server itself, a separate module with no workflows.
+	@GOTOOLCHAIN=$(GEN_TOOLCHAIN) $(TOOL_PATH) workflowcheck -config workflowcheck.config.yaml -single-line -show-pos ./cmd/... ./lib/...
+	@out=$$(GOTOOLCHAIN=$(GEN_TOOLCHAIN) $(TOOL_PATH) deadcode -test ./...) || exit 1; \
+		test -z "$$out" || { echo "$$out"; exit 1; }
 	@cd temporal-server && GOWORK=off GOTOOLCHAIN=$(GEN_TOOLCHAIN) $(TOOL_PATH) golangci-lint run ./...
 
 ## tidy-check — go mod tidy leaves both modules' go.mod and go.sum unchanged

@@ -56,7 +56,11 @@ func StartHealthcheck(lc fx.Lifecycle, c client.Client, cfg *config.WorkerConfig
 
 	lc.Append(fx.Hook{
 		OnStart: func(ctx context.Context) error {
-			go s.Run(cfg.HealthCheckAddress)
+			go func() {
+				if err := s.Run(cfg.HealthCheckAddress); err != nil {
+					log.Println("Healthcheck server stopped:", err)
+				}
+			}()
 			log.Println("Healthcheck server started at", cfg.HealthCheckAddress)
 			return nil
 		},

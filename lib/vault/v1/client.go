@@ -214,7 +214,10 @@ func (vc *vaultClient) authenticateKubernetes(ctx context.Context) (string, erro
 	defer resp.Body.Close()
 
 	if resp.StatusCode != http.StatusOK {
-		body, _ := io.ReadAll(resp.Body)
+		body, err := io.ReadAll(resp.Body)
+		if err != nil {
+			return "", fmt.Errorf("login failed (status %d), reading body: %w", resp.StatusCode, err)
+		}
 		return "", fmt.Errorf("login failed (status %d): %s", resp.StatusCode, string(body))
 	}
 
@@ -248,7 +251,10 @@ func (vc *vaultClient) checkError(resp *http.Response) error {
 	}
 
 	// Read error body for Vault error message
-	body, _ := io.ReadAll(resp.Body)
+	body, err := io.ReadAll(resp.Body)
+	if err != nil {
+		return fmt.Errorf("vault: request failed with status %d, reading body: %w", resp.StatusCode, err)
+	}
 	errMsg := string(body)
 
 	switch resp.StatusCode {
