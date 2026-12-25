@@ -5,8 +5,9 @@ variable "VERSION" {
   default = "local"
 }
 
-# Equal to the go.temporal.io/server version in temporal-server/go.mod, which
-# `make docker-build-temporal-server` and CI read out of it.
+# Equal to the go.temporal.io/server version in temporal-server/go.mod. CI and
+# `make docker-build-temporal-server` read it from there and set it; a bare
+# `docker buildx bake temporal-server` leaves it empty and its tag invalid.
 variable "TEMPORAL_VERSION" {
   default = ""
 }
