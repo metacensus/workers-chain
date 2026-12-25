@@ -188,9 +188,9 @@ func BootstrapIssueCertificate(
 }
 
 // CertificateCurrent reports whether storage already holds a certificate for
-// its key, naming commonName and hosts, with ReissueBefore left. Issuing a new
-// one on every run stored a certificate the running server never loaded, so a
-// rerun failed TLS verification against it.
+// its key, naming commonName and hosts, with ReissueBefore left. A current
+// certificate is kept: a newly issued one is never loaded by the running
+// server, so a rerun would fail TLS verification against it.
 func CertificateCurrent(
 	ctx workflow.Context,
 	activityCtx workflow.Context,

@@ -36,7 +36,7 @@ service CertificateAuthority {
       // Org-qualified subject CN is globally unique within the issuer's namespace.
       id: 'fabric/sign-certificate/${! CommonName }'
       // A rerun re-signs a fresh CSR for the same key, as the local branch
-      // does; refusing it after success left a shard unbootstrappable.
+      // does, so a shard stays bootstrappable after a successful run.
       id_reuse_policy: WORKFLOW_ID_REUSE_POLICY_ALLOW_DUPLICATE
       workflow_id_conflict_policy: WORKFLOW_ID_CONFLICT_POLICY_USE_EXISTING
     };
