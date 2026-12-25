@@ -26,6 +26,18 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
+          cache: false
+      # Reads Check's cache, which holds the tools this installs, and never
+      # writes it: Breaking runs only on pull requests, whose caches no other
+      # pull request reads. The paths are Check's, or the key misses.
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/go/pkg/mod
+            ~/.cache/go-build
+            ~/.cache/golangci-lint
+          key: go-check-${{ runner.os }}-${{ hashFiles('**/go.sum') }}
+          restore-keys: go-check-${{ runner.os }}-
       - run: make breaking
 
   pull-request:

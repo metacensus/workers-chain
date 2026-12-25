@@ -16,6 +16,16 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
+          cache: false
+      # Check alone writes this key; Breaking only reads it.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/go/pkg/mod
+            ~/.cache/go-build
+            ~/.cache/golangci-lint
+          key: go-check-${{ runner.os }}-${{ hashFiles('**/go.sum') }}
+          restore-keys: go-check-${{ runner.os }}-
       - run: make check
 
   images:
@@ -25,5 +35,51 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
-      - run: make docker-build
-      - run: make docker-build-temporal-server
+      # One bake builds the workers' shared stage once. Only worker-infra writes
+      # the cache, which holds that stage; the other two only add a COPY to it.
+      - uses: docker/bake-action@59cb1203cd42bcefd40a1b6d73b589e48c86040e # v7.5.0
+        with:
+          source: .
+          targets: workers
+          set: |
+            *.cache-from=type=gha,scope=workers
+            worker-infra.cache-to=type=gha,mode=max,scope=workers
+
+  temporal-server:
+    name: Temporal server image
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      # A pull request's checkout is its merge commit, whose first parent is the
+      # base, so the diff is the pull request's. Every other event builds.
+      - name: Decide whether the image changed
+        id: changed
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT" != pull_request ] || ! git diff --quiet HEAD^1 HEAD -- temporal-server docker-bake.hcl .github/workflows/build.yml; then
+            echo build=true >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.changed.outputs.build == 'true'
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: Resolve the embedded Temporal version
+        if: steps.changed.outputs.build == 'true'
+        working-directory: temporal-server
+        run: echo "TEMPORAL_VERSION=$(GOWORK=off go list -m -f '{{.Version}}' go.temporal.io/server | sed 's/^v//')" >> "$GITHUB_ENV"
+      - if: steps.changed.outputs.build == 'true'
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - if: steps.changed.outputs.build == 'true'
+        uses: docker/bake-action@59cb1203cd42bcefd40a1b6d73b589e48c86040e # v7.5.0
+        with:
+          source: .
+          targets: temporal-server
+          set: |
+            *.cache-from=type=gha,scope=temporal-server
+            *.cache-to=type=gha,mode=max,scope=temporal-server

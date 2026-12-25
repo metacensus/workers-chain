@@ -1,4 +1,6 @@
 .bin/
 .git/
+.github/
 .claude/
 **/*.local.env
+docker-bake.hcl

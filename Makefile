@@ -102,14 +102,12 @@ check: lint
 
 ## docker-build — build the three worker images for this machine
 docker-build:
-	docker build --build-arg VERSION=local -f cmd/workers/infra/Dockerfile -t metacensus/worker-infra:local .
-	docker build -f cmd/workers/fabric/Dockerfile -t metacensus/worker-fabric:local .
-	docker build -f cmd/workers/shard/Dockerfile -t metacensus/worker-fabric-shard:local .
+	docker buildx bake --load workers
 
 ## docker-build-temporal-server — build metacensus/temporal-server, tagged with the go.temporal.io/server version it embeds
 docker-build-temporal-server:
 	@v=$$(cd temporal-server && GOWORK=off go list -m -f '{{.Version}}' go.temporal.io/server | sed 's/^v//'); \
-	docker build --provenance=false --build-arg TEMPORAL_VERSION=$$v -t docker.io/metacensus/temporal-server:$$v temporal-server
+	TEMPORAL_VERSION=$$v docker buildx bake --provenance=false --load temporal-server
 
 ## release — tag and push VERSION=x.y.z or the next TYPE=major|minor|patch; prompts unless YES=1
 release:
