@@ -24,7 +24,7 @@ import (
 //     every org's identities enroll — is namespaced by appending the owner as the
 //     final "@"-segment (certificate-authority-org-int@org1).
 //   - A **local** issuer that signs both this identity's signing and TLS certs gets
-//     the historical "-tls" suffix so the two enrollments don't collide.
+//     the "-tls" suffix so the two enrollments don't collide.
 //
 // Only the TLS enrollment CN is affected; the signing CN (the MSP identity) is built
 // separately and is never routed through here. Exported so deployment orchestration

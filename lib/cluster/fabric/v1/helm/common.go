@@ -29,30 +29,6 @@ type ResourceConfig struct {
 	Limits   ResourceRequirements `json:"limits"`
 }
 
-// ReadinessProbeConfig represents Kubernetes readiness probe configuration
-type ReadinessProbeConfig struct {
-	HTTPGet struct {
-		Path string `json:"path"`
-		Port int    `json:"port"`
-	} `json:"httpGet"`
-	InitialDelaySeconds int `json:"initialDelaySeconds"`
-	PeriodSeconds       int `json:"periodSeconds"`
-}
-
-// MSPConfig represents MSP (Membership Service Provider) configuration
-type MSPConfig struct {
-	BasePath string `json:"basePath"`
-	Paths    struct {
-		Signcerts string `json:"signcerts"`
-		Keystore  string `json:"keystore"`
-		Cacerts   string `json:"cacerts"`
-	} `json:"paths"`
-	CSI struct {
-		Enabled                 bool   `json:"enabled"`
-		SecretProviderClassName string `json:"secretProviderClassName"`
-	} `json:"csi"`
-}
-
 // NamespaceConfig represents namespace configuration
 type NamespaceConfig struct {
 	Create bool   `json:"create"`
