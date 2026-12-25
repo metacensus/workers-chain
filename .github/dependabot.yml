@@ -7,9 +7,16 @@ updates:
     schedule:
       interval: "weekly"
     groups:
+      pgx:
+        applies-to: "version-updates"
+        patterns: ["github.com/jackc/pgx/*"]
+      temporal:
+        applies-to: "version-updates"
+        patterns: ["go.temporal.io/*"]
       gomod:
         applies-to: "version-updates"
         patterns: ["*"]
+        exclude-patterns: ["github.com/cludden/protoc-gen-go-temporal"]
   - package-ecosystem: "docker"
     directories:
       - "/cmd/workers/fabric"

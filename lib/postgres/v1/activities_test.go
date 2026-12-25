@@ -6,6 +6,7 @@ import (
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
+	"github.com/jackc/pgx/v5/pgtype"
 	pb "github.com/metacensus/workers-chain/gen/postgres/v1"
 	postgresv1 "github.com/metacensus/workers-chain/lib/postgres/v1"
 	secrets "github.com/metacensus/workers-chain/lib/secrets/v1"
@@ -120,6 +121,7 @@ func (m *mockRows) Scan(dest ...interface{}) error               { return nil }
 func (m *mockRows) Values() ([]interface{}, error)               { return nil, nil }
 func (m *mockRows) RawValues() [][]byte                          { return nil }
 func (m *mockRows) Conn() *pgx.Conn                              { return nil }
+func (m *mockRows) TypeMap() *pgtype.Map                         { return nil }
 
 func TestCreateDatabaseActivity(t *testing.T) {
 	tests := []struct {
