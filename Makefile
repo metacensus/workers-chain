@@ -66,8 +66,9 @@ lint-proto-check: install-tools-gen
 	@$(TOOL_PATH) buf format -d --exit-code
 
 ## breaking — buf breaking against origin/main
+# --exclude-imports judges this module's protos only, not the nexus annotations' own file.
 breaking: install-tools-gen
-	@$(TOOL_PATH) buf breaking --against '.git#ref=origin/main'
+	@$(TOOL_PATH) buf breaking --exclude-imports --against '.git#ref=origin/main'
 
 ## fmt — rewrite with gofmt (skip gen/)
 fmt:
