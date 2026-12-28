@@ -4,7 +4,7 @@ package fabric.certauth.v1;
 
 import "fabric/v1/fabric.proto";
 import "google/protobuf/duration.proto";
-import "nexus/v1/options.proto";
+import "nexusannotations/v1/options.proto";
 import "patch/go.proto";
 import "temporal/v1/temporal.proto";
 
@@ -18,7 +18,7 @@ option go_package = "github.com/metacensus/workers-chain/gen/fabric/certauth/v1;
 // executing worker; foreign issuers are reached via Nexus.
 service CertificateAuthority {
   // Enable Nexus for cross-namespace calls from central worker
-  option (.nexus.v1.service).tags = "nexus-enabled";
+  option (.nexusannotations.v1.service).tags = "nexus-enabled";
   // Service-wide Temporal settings
   option (temporal.v1.service) = {task_queue: "infra"};
 

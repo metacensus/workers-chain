@@ -8,9 +8,9 @@ package secretsv1
 
 import (
 	_ "github.com/alta/protopatch/patch/gopb"
-	_ "github.com/bergundy/nexus-proto-annotations/go/nexus/v1"
 	_ "github.com/cludden/protoc-gen-go-temporal/gen/temporal/v1"
 	v1 "github.com/metacensus/workers-chain/gen/vault/v1"
+	_ "github.com/nexus-rpc/nexus-proto-annotations/go/nexusannotations/v1"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	durationpb "google.golang.org/protobuf/types/known/durationpb"
@@ -881,7 +881,7 @@ var File_secrets_v1_secrets_proto protoreflect.FileDescriptor
 const file_secrets_v1_secrets_proto_rawDesc = "" +
 	"\n" +
 	"\x18secrets/v1/secrets.proto\x12\n" +
-	"secrets.v1\x1a\x1egoogle/protobuf/duration.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x16nexus/v1/options.proto\x1a\x0epatch/go.proto\x1a\x1atemporal/v1/temporal.proto\x1a\x14vault/v1/vault.proto\"\x99\x01\n" +
+	"secrets.v1\x1a\x1egoogle/protobuf/duration.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a!nexusannotations/v1/options.proto\x1a\x0epatch/go.proto\x1a\x1atemporal/v1/temporal.proto\x1a\x14vault/v1/vault.proto\"\x99\x01\n" +
 	"\tSecretRef\x12:\n" +
 	"\x04type\x18\x01 \x01(\tB&ʵ\x03\"\xa2\x01\x1fjson:\"Type\" validate:\"required\"R\x04Type\x12P\n" +
 	"\x03ref\x18\x02 \x01(\v2\x17.google.protobuf.StructB%ʵ\x03!\xa2\x01\x1ejson:\"Ref\" validate:\"required\"R\x03Ref\"\xc0\x01\n" +

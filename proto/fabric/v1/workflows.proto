@@ -3,7 +3,7 @@ syntax = "proto3";
 package fabric.v1;
 
 import "fabric/v1/fabric.proto";
-import "nexus/v1/options.proto";
+import "nexusannotations/v1/options.proto";
 import "patch/go.proto";
 import "secrets/v1/secrets.proto";
 import "temporal/v1/temporal.proto";
@@ -19,7 +19,7 @@ option go_package = "github.com/metacensus/workers-chain/gen/fabric/v1;fabricv1"
 // paths and Kubernetes namespaces are derived from that injected identity.
 service Fabric {
   // Enable Nexus for cross-namespace calls from central worker
-  option (.nexus.v1.service).tags = "nexus-enabled";
+  option (.nexusannotations.v1.service).tags = "nexus-enabled";
   // Service-wide Temporal settings
   option (temporal.v1.service) = {task_queue: "infra"};
 

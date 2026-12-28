@@ -4,9 +4,6 @@ deps:
   - name: buf.build/alta/protopatch
     commit: cf22509f2c224a358bb5e749aa029444
     digest: b5:4d31fce06011dd4996c55de9ef8a9352770bdff014b102cd8aeee1df67536112f4f2df142172bc0927b3b1c9ca5dcb3d1c8974b900958dc21b2aa6d4ab931f47
-  - name: buf.build/bergundy/nexus
-    commit: 76b304caf5984a3a978e9565ea71a2ac
-    digest: b5:72c441888d19ff57f824b75f59aba0346a16bfa3ef5da83a5da21c614f0763764e1d37511312dc82f54e1dae5937a5829e8c2c1b7f806c983046bbf624b04ac2
   - name: buf.build/cludden/protoc-gen-go-temporal
     commit: 2f1805311310465aa9eeb78784ba65d7
     digest: b5:6d0eacce17d6d719790d8d4c1f647e660d7c3270538a23fa3889b4e97a8c4c85f13c7281f43dec3a44be51156d89073462f9b86a87c49c561389ec67dd853a2d
@@ -16,6 +13,9 @@ deps:
   - name: buf.build/googleapis/googleapis
     commit: 004180b77378443887d3b55cabc00384
     digest: b5:e8f475fe3330f31f5fd86ac689093bcd274e19611a09db91f41d637cb9197881ce89882b94d13a58738e53c91c6e4bae7dc1feba85f590164c975a89e25115dc
+  - name: buf.build/temporalio/nexus-annotations
+    commit: cc2a611a40ab41b193384ebfc37ae6d0
+    digest: b5:6ed6b4b9123a91067d33ee61eaa46547ed13c06558882c4ba141a75e1d54f8233d50abf750bdd964a48930311678a9400eed3da7daf989b733e55eb83edf83d0
   - name: buf.build/temporalio/api
     commit: 6ac9f1de16974e92b7ffe2d55305249f
     digest: b5:5af3b53e50c82b0dbfaf3a773a19cb16c4521c09a3beb44150accb0aae32dab5887b32aec260715b7a4aa4c3592edbe0c4af5bf50d603a580b412bd913b8a9ac

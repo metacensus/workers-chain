@@ -31,10 +31,19 @@ shared: $(SHARED)/release.mk
 $(SHARED)/release.mk:
 	mkdir -p $(@D) && curl -fsSL https://raw.githubusercontent.com/metacensus/skills/$(SHARED_REF)/make/release.mk -o $@.tmp && mv $@.tmp $@
 
-## install-tools-gen — install buf and protoc plugins into .bin
+## install-tools-gen — install buf, the protoc plugins and mockery into .bin
+# The plugins build from tools/go.mod, apart from the workers: the Temporal plugin links the
+# bergundy nexus annotations and the SDK links the nexus-rpc ones, which register one extension number.
 install-tools-gen:
 	@mkdir -p .bin
 	@GOTOOLCHAIN=$(GEN_TOOLCHAIN) GOBIN=$(CURDIR)/.bin go install tool
+	@cd tools && GOWORK=off GOTOOLCHAIN=$(GEN_TOOLCHAIN) GOBIN=$(CURDIR)/.bin go install \
+		github.com/alta/protopatch/cmd/protoc-gen-go-patch \
+		github.com/bergundy/protoc-gen-go-nexus-temporal/cmd/protoc-gen-go-nexus-temporal \
+		github.com/bergundy/protoc-gen-go-nexus/cmd/protoc-gen-go-nexus \
+		github.com/bufbuild/buf/cmd/buf \
+		github.com/cludden/protoc-gen-go-temporal/cmd/protoc-gen-go_temporal \
+		google.golang.org/protobuf/cmd/protoc-gen-go
 
 ## install-tools-lint — install golangci-lint, workflowcheck and deadcode from tools/go.mod into .bin
 install-tools-lint: install-tools-gen
