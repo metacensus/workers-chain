@@ -5,13 +5,20 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"io"
 	"net/http"
 	"os"
 	"strings"
 	"time"
 
+	"github.com/metacensus/library-api/go/kit"
 	"github.com/metacensus/workers-chain/lib/workers/config"
+)
+
+const (
+	// requestTimeout bounds each call to Vault.
+	requestTimeout = 30 * time.Second
+	// maxResponseBytes bounds each Vault response read; a secret is kilobytes.
+	maxResponseBytes = 1 << 20
 )
 
 // Sentinel errors for Vault API responses
@@ -49,14 +56,14 @@ type vaultClient struct {
 // It authenticates using Kubernetes service account auth method.
 func NewVaultClient(cfg *config.VaultConfig) (VaultClient, error) {
 	client := &vaultClient{
-		config: cfg,
-		httpClient: &http.Client{
-			Timeout: 30 * time.Second,
-		},
+		config:     cfg,
+		httpClient: kit.NewClient(requestTimeout),
 	}
 
 	// Authenticate using Kubernetes service account
-	token, err := client.authenticateKubernetes(context.Background())
+	ctx, cancel := context.WithTimeout(context.Background(), requestTimeout)
+	defer cancel()
+	token, err := client.authenticateKubernetes(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("kubernetes auth failed: %w", err)
 	}
@@ -114,7 +121,7 @@ func (vc *vaultClient) Read(ctx context.Context, path string) (map[string]any, e
 	}
 
 	var result map[string]any
-	if err := json.NewDecoder(resp.Body).Decode(&result); err != nil {
+	if err := kit.Decode(resp.Body, maxResponseBytes, &result); err != nil {
 		return nil, fmt.Errorf("decode response: %w", err)
 	}
 
@@ -214,7 +221,7 @@ func (vc *vaultClient) authenticateKubernetes(ctx context.Context) (string, erro
 	defer resp.Body.Close()
 
 	if resp.StatusCode != http.StatusOK {
-		body, err := io.ReadAll(resp.Body)
+		body, err := kit.ReadAll(resp.Body, maxResponseBytes)
 		if err != nil {
 			return "", fmt.Errorf("login failed (status %d), reading body: %w", resp.StatusCode, err)
 		}
@@ -227,7 +234,7 @@ func (vc *vaultClient) authenticateKubernetes(ctx context.Context) (string, erro
 			ClientToken string `json:"client_token"`
 		} `json:"auth"`
 	}
-	if err := json.NewDecoder(resp.Body).Decode(&loginResp); err != nil {
+	if err := kit.Decode(resp.Body, maxResponseBytes, &loginResp); err != nil {
 		return "", fmt.Errorf("decode login response: %w", err)
 	}
 
@@ -251,7 +258,7 @@ func (vc *vaultClient) checkError(resp *http.Response) error {
 	}
 
 	// Read error body for Vault error message
-	body, err := io.ReadAll(resp.Body)
+	body, err := kit.ReadAll(resp.Body, maxResponseBytes)
 	if err != nil {
 		return fmt.Errorf("vault: request failed with status %d, reading body: %w", resp.StatusCode, err)
 	}
