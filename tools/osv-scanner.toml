@@ -5,3 +5,25 @@ version = "2.27.0"
 ecosystem = "Go"
 license.ignore = true
 reason = "a linter's dependency, never in a worker build; its code is MIT and only an embedded font is OFL-1.1"
+
+# The code of go-digest v1.0.0 is Apache-2.0 (its LICENSE); only its README and CONTRIBUTING.md are CC-BY-SA-4.0 (LICENSE.docs), and neither ships in a build.
+[[PackageOverrides]]
+name = "github.com/opencontainers/go-digest"
+version = "1.0.0"
+ecosystem = "Go"
+license.override = ["Apache-2.0"]
+
+# deps.dev reads github.com/nexus-rpc/nexus-proto-annotations as UNKNOWN because its module ships no LICENSE file; the repository's LICENSE at the tagged version is MIT.
+[[PackageOverrides]]
+name = "github.com/nexus-rpc/nexus-proto-annotations"
+version = "0.1.0"
+ecosystem = "Go"
+license.override = ["MIT"]
+
+# The Temporal generator plugin v1.17.7 links this module into the protoc-gen-go-temporal build tool, which never ships; its repository carries no license. It leaves once the plugin moves off it (metacensus/workers-chain#106).
+[[PackageOverrides]]
+name = "github.com/bergundy/nexus-proto-annotations"
+version = "0.0.0-20250509224924-a7d9bf058dd5"
+ecosystem = "Go"
+license.ignore = true
+reason = "linked only into a generator build tool that is never shipped; upstream carries no license"
