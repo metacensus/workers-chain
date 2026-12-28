@@ -1,9 +1,12 @@
 package main
 
 import (
-	"log"
+	"log/slog"
+	"os"
 
+	"github.com/metacensus/library-api/go/kit"
 	"go.uber.org/fx"
+	"go.uber.org/fx/fxevent"
 
 	"github.com/metacensus/workers-chain/lib/workers"
 	"github.com/metacensus/workers-chain/lib/workers/config"
@@ -11,8 +14,11 @@ import (
 )
 
 func main() {
+	log := kit.NewLogger(os.Stderr)
+
 	if config.Version == "" {
-		log.Fatal("no release version: build with -ldflags -X lib/workers/config.Version, as the Dockerfile does")
+		log.Error("no release version: build with -ldflags -X lib/workers/config.Version, as the Dockerfile does")
+		os.Exit(1)
 	}
 
 	// Initialize configuration from environment.
@@ -23,9 +29,12 @@ func main() {
 	config.InitializeWorker()
 
 	cfg := config.GetTemporal()
-	log.Println("Connecting to Temporal at", cfg.Address)
+	log.Info("connecting to Temporal", "address", cfg.Address)
 
 	app := fx.New(
+		fx.Supply(log),
+		fx.WithLogger(func(log *slog.Logger) fxevent.Logger { return &fxevent.SlogLogger{Logger: log} }),
+
 		// Include infra worker module
 		infra.Module,
 

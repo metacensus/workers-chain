@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"time"
 
 	"github.com/jackc/pgx/v5"
 )
@@ -23,6 +24,9 @@ type PostgresConfig struct {
 	Password string // PostgreSQL password for admin access
 	Database string // PostgreSQL database to connect to (typically "postgres" for admin operations)
 }
+
+// connectTimeout bounds opening a connection.
+const connectTimeout = 30 * time.Second
 
 // ConnectionString builds a PostgreSQL connection string from the config
 // TODO: Support configurable SSL mode instead of hardcoding sslmode=disable
@@ -84,7 +88,9 @@ func NewPostgresClient(config PostgresConfig) (PostgresClient, error) {
 	}
 
 	connStr := config.ConnectionString()
-	conn, err := pgx.Connect(context.Background(), connStr)
+	ctx, cancel := context.WithTimeout(context.Background(), connectTimeout)
+	defer cancel()
+	conn, err := pgx.Connect(ctx, connStr)
 	if err != nil {
 		return nil, fmt.Errorf("failed to connect to PostgreSQL: %w", err)
 	}

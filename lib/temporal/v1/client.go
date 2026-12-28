@@ -6,8 +6,10 @@ import (
 	"fmt"
 	"os"
 
+	"github.com/metacensus/library-api/go/kit/propagate"
 	"github.com/metacensus/workers-chain/lib/workers/config"
 	"go.temporal.io/sdk/client"
+	"go.temporal.io/sdk/workflow"
 )
 
 // NewClient creates a Temporal client from TemporalConfig
@@ -32,6 +34,9 @@ func clientOptions(cfg *config.TemporalConfig) (client.Options, error) {
 	opts := client.Options{
 		HostPort:  cfg.Address,
 		Namespace: cfg.Namespace,
+		// The request id rides every workflow and activity this client starts,
+		// and the workers built on it.
+		ContextPropagators: []workflow.ContextPropagator{propagate.RequestID()},
 	}
 	tlsCfg, err := loadTLSConfig(cfg)
 	if err != nil {

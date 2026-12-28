@@ -11,6 +11,7 @@ import (
 	"fmt"
 	"net/http"
 	"os"
+	"time"
 
 	"github.com/hyperledger/fabric-ca/api"
 	"github.com/hyperledger/fabric-ca/lib"
@@ -19,6 +20,7 @@ import (
 	fabrictls "github.com/hyperledger/fabric-ca/lib/tls"
 	"github.com/hyperledger/fabric-ca/util"
 	"github.com/hyperledger/fabric-lib-go/bccsp"
+	"github.com/metacensus/library-api/go/kit"
 )
 
 // Sentinel errors for CA client operations
@@ -456,6 +458,9 @@ func GenerateCSR(privateKeyPEM []byte, csrInfo *api.CSRInfo) ([]byte, error) {
 	return csrPEM, nil
 }
 
+// requestTimeout bounds each call to the CA server.
+const requestTimeout = 60 * time.Second
+
 // createTLSHTTPClient creates an HTTP client configured to verify the CA server's certificate.
 // This allows in-memory TLS configuration without temporary files.
 func createTLSHTTPClient(serverCACert []byte) (*http.Client, error) {
@@ -469,11 +474,9 @@ func createTLSHTTPClient(serverCACert []byte) (*http.Client, error) {
 		CipherSuites: fabrictls.DefaultCipherSuites,
 	}
 
-	return &http.Client{
-		Transport: &http.Transport{
-			TLSClientConfig: tlsConfig,
-		},
-	}, nil
+	c := kit.NewClient(requestTimeout)
+	c.Transport = &http.Transport{TLSClientConfig: tlsConfig}
+	return c, nil
 }
 
 // createIdentityFromCredentials creates a lib.Identity from PEM-encoded cert and key.

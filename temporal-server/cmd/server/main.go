@@ -2,7 +2,7 @@ package main
 
 import (
 	"fmt"
-	stdlog "log"
+	stdlog "log" //nolint:depguard // The server's startup lines go through the standard logger until it moves onto the kit; this module requires no library-api.
 	"os"
 	"path"
 	"strings"
@@ -96,7 +96,7 @@ func buildCLI() *cli.App {
 					}
 					result := dynamicconfig.LoadYamlFile(contents)
 					total += len(result.Errors)
-					fmt.Println(fileName)
+					fmt.Println(fileName) //nolint:forbidigo // The command's result goes to stdout.
 					t := template.Must(template.New("").Parse(
 						"{{range .Errors}}  error: {{.}}\n" +
 							"{{end}}{{range .Warnings}}  warning: {{.}}\n" +
@@ -125,7 +125,7 @@ func buildCLI() *cli.App {
 				if err != nil {
 					return cli.Exit(fmt.Errorf("Unable to load configuration: %w", err), 1)
 				}
-				fmt.Println(cfg.String())
+				fmt.Println(cfg.String()) //nolint:forbidigo // The command's result goes to stdout.
 				return nil
 			},
 		},

@@ -3,7 +3,7 @@ package workers
 import (
 	"context"
 	"io/fs"
-	"log"
+	"log/slog"
 
 	helm "github.com/metacensus/library-temporal-kube/lib/helm/v1"
 	kube "github.com/metacensus/library-temporal-kube/lib/kube/v1"
@@ -51,38 +51,42 @@ func RegisterClusterActivities(w worker.Worker, h *helm.Activities, k *kube.Acti
 // Shared lifecycle functions
 
 // StartHealthcheck starts the healthcheck HTTP server in a goroutine
-func StartHealthcheck(lc fx.Lifecycle, c client.Client, cfg *config.WorkerConfig) {
+func StartHealthcheck(lc fx.Lifecycle, c client.Client, cfg *config.WorkerConfig, log *slog.Logger) {
 	s := healthcheck.NewServer(c)
 
 	lc.Append(fx.Hook{
 		OnStart: func(ctx context.Context) error {
 			go func() {
 				if err := s.Run(cfg.HealthCheckAddress); err != nil {
-					log.Println("Healthcheck server stopped:", err)
+					log.ErrorContext(ctx, "healthcheck server stopped", "error", err)
 				}
 			}()
-			log.Println("Healthcheck server started at", cfg.HealthCheckAddress)
+			log.InfoContext(ctx, "healthcheck server started", "address", cfg.HealthCheckAddress)
 			return nil
 		},
 	})
 }
 
 // RunWorker runs the Temporal worker until interrupted
-func RunWorker(lc fx.Lifecycle, w worker.Worker, temporalCfg *config.TemporalConfig) {
+// A worker that stops with an error shuts the application down with exit code 1.
+func RunWorker(lc fx.Lifecycle, sd fx.Shutdowner, w worker.Worker, temporalCfg *config.TemporalConfig, log *slog.Logger) {
 	lc.Append(fx.Hook{
 		OnStart: func(ctx context.Context) error {
 			// Start worker in background
 			go func() {
-				log.Println("Starting Temporal worker on task queue:", temporalCfg.TaskQueue)
+				log.InfoContext(ctx, "starting Temporal worker", "task_queue", temporalCfg.TaskQueue)
 				err := w.Run(worker.InterruptCh())
 				if err != nil {
-					log.Fatalln("Worker error:", err)
+					log.ErrorContext(ctx, "worker stopped", "error", err)
+					if err := sd.Shutdown(fx.ExitCode(1)); err != nil {
+						log.ErrorContext(ctx, "shutdown failed", "error", err)
+					}
 				}
 			}()
 			return nil
 		},
 		OnStop: func(ctx context.Context) error {
-			log.Println("Stopping worker...")
+			log.InfoContext(ctx, "stopping worker")
 			w.Stop()
 			return nil
 		},

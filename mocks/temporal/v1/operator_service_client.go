@@ -395,6 +395,80 @@ func (_c *MockOperatorServiceClient_DeleteNexusEndpoint_Call) RunAndReturn(run f
 	return _c
 }
 
+// DescribeNamespaceRestore provides a mock function with given fields: ctx, in, opts
+func (_m *MockOperatorServiceClient) DescribeNamespaceRestore(ctx context.Context, in *operatorservice.DescribeNamespaceRestoreRequest, opts ...grpc.CallOption) (*operatorservice.DescribeNamespaceRestoreResponse, error) {
+	_va := make([]interface{}, len(opts))
+	for _i := range opts {
+		_va[_i] = opts[_i]
+	}
+	var _ca []interface{}
+	_ca = append(_ca, ctx, in)
+	_ca = append(_ca, _va...)
+	ret := _m.Called(_ca...)
+
+	if len(ret) == 0 {
+		panic("no return value specified for DescribeNamespaceRestore")
+	}
+
+	var r0 *operatorservice.DescribeNamespaceRestoreResponse
+	var r1 error
+	if rf, ok := ret.Get(0).(func(context.Context, *operatorservice.DescribeNamespaceRestoreRequest, ...grpc.CallOption) (*operatorservice.DescribeNamespaceRestoreResponse, error)); ok {
+		return rf(ctx, in, opts...)
+	}
+	if rf, ok := ret.Get(0).(func(context.Context, *operatorservice.DescribeNamespaceRestoreRequest, ...grpc.CallOption) *operatorservice.DescribeNamespaceRestoreResponse); ok {
+		r0 = rf(ctx, in, opts...)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).(*operatorservice.DescribeNamespaceRestoreResponse)
+		}
+	}
+
+	if rf, ok := ret.Get(1).(func(context.Context, *operatorservice.DescribeNamespaceRestoreRequest, ...grpc.CallOption) error); ok {
+		r1 = rf(ctx, in, opts...)
+	} else {
+		r1 = ret.Error(1)
+	}
+
+	return r0, r1
+}
+
+// MockOperatorServiceClient_DescribeNamespaceRestore_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'DescribeNamespaceRestore'
+type MockOperatorServiceClient_DescribeNamespaceRestore_Call struct {
+	*mock.Call
+}
+
+// DescribeNamespaceRestore is a helper method to define mock.On call
+//   - ctx context.Context
+//   - in *operatorservice.DescribeNamespaceRestoreRequest
+//   - opts ...grpc.CallOption
+func (_e *MockOperatorServiceClient_Expecter) DescribeNamespaceRestore(ctx interface{}, in interface{}, opts ...interface{}) *MockOperatorServiceClient_DescribeNamespaceRestore_Call {
+	return &MockOperatorServiceClient_DescribeNamespaceRestore_Call{Call: _e.mock.On("DescribeNamespaceRestore",
+		append([]interface{}{ctx, in}, opts...)...)}
+}
+
+func (_c *MockOperatorServiceClient_DescribeNamespaceRestore_Call) Run(run func(ctx context.Context, in *operatorservice.DescribeNamespaceRestoreRequest, opts ...grpc.CallOption)) *MockOperatorServiceClient_DescribeNamespaceRestore_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		variadicArgs := make([]grpc.CallOption, len(args)-2)
+		for i, a := range args[2:] {
+			if a != nil {
+				variadicArgs[i] = a.(grpc.CallOption)
+			}
+		}
+		run(args[0].(context.Context), args[1].(*operatorservice.DescribeNamespaceRestoreRequest), variadicArgs...)
+	})
+	return _c
+}
+
+func (_c *MockOperatorServiceClient_DescribeNamespaceRestore_Call) Return(_a0 *operatorservice.DescribeNamespaceRestoreResponse, _a1 error) *MockOperatorServiceClient_DescribeNamespaceRestore_Call {
+	_c.Call.Return(_a0, _a1)
+	return _c
+}
+
+func (_c *MockOperatorServiceClient_DescribeNamespaceRestore_Call) RunAndReturn(run func(context.Context, *operatorservice.DescribeNamespaceRestoreRequest, ...grpc.CallOption) (*operatorservice.DescribeNamespaceRestoreResponse, error)) *MockOperatorServiceClient_DescribeNamespaceRestore_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
 // GetNexusEndpoint provides a mock function with given fields: ctx, in, opts
 func (_m *MockOperatorServiceClient) GetNexusEndpoint(ctx context.Context, in *operatorservice.GetNexusEndpointRequest, opts ...grpc.CallOption) (*operatorservice.GetNexusEndpointResponse, error) {
 	_va := make([]interface{}, len(opts))
@@ -835,6 +909,154 @@ func (_c *MockOperatorServiceClient_RemoveSearchAttributes_Call) Return(_a0 *ope
 }
 
 func (_c *MockOperatorServiceClient_RemoveSearchAttributes_Call) RunAndReturn(run func(context.Context, *operatorservice.RemoveSearchAttributesRequest, ...grpc.CallOption) (*operatorservice.RemoveSearchAttributesResponse, error)) *MockOperatorServiceClient_RemoveSearchAttributes_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// RestoreNamespace provides a mock function with given fields: ctx, in, opts
+func (_m *MockOperatorServiceClient) RestoreNamespace(ctx context.Context, in *operatorservice.RestoreNamespaceRequest, opts ...grpc.CallOption) (*operatorservice.RestoreNamespaceResponse, error) {
+	_va := make([]interface{}, len(opts))
+	for _i := range opts {
+		_va[_i] = opts[_i]
+	}
+	var _ca []interface{}
+	_ca = append(_ca, ctx, in)
+	_ca = append(_ca, _va...)
+	ret := _m.Called(_ca...)
+
+	if len(ret) == 0 {
+		panic("no return value specified for RestoreNamespace")
+	}
+
+	var r0 *operatorservice.RestoreNamespaceResponse
+	var r1 error
+	if rf, ok := ret.Get(0).(func(context.Context, *operatorservice.RestoreNamespaceRequest, ...grpc.CallOption) (*operatorservice.RestoreNamespaceResponse, error)); ok {
+		return rf(ctx, in, opts...)
+	}
+	if rf, ok := ret.Get(0).(func(context.Context, *operatorservice.RestoreNamespaceRequest, ...grpc.CallOption) *operatorservice.RestoreNamespaceResponse); ok {
+		r0 = rf(ctx, in, opts...)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).(*operatorservice.RestoreNamespaceResponse)
+		}
+	}
+
+	if rf, ok := ret.Get(1).(func(context.Context, *operatorservice.RestoreNamespaceRequest, ...grpc.CallOption) error); ok {
+		r1 = rf(ctx, in, opts...)
+	} else {
+		r1 = ret.Error(1)
+	}
+
+	return r0, r1
+}
+
+// MockOperatorServiceClient_RestoreNamespace_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'RestoreNamespace'
+type MockOperatorServiceClient_RestoreNamespace_Call struct {
+	*mock.Call
+}
+
+// RestoreNamespace is a helper method to define mock.On call
+//   - ctx context.Context
+//   - in *operatorservice.RestoreNamespaceRequest
+//   - opts ...grpc.CallOption
+func (_e *MockOperatorServiceClient_Expecter) RestoreNamespace(ctx interface{}, in interface{}, opts ...interface{}) *MockOperatorServiceClient_RestoreNamespace_Call {
+	return &MockOperatorServiceClient_RestoreNamespace_Call{Call: _e.mock.On("RestoreNamespace",
+		append([]interface{}{ctx, in}, opts...)...)}
+}
+
+func (_c *MockOperatorServiceClient_RestoreNamespace_Call) Run(run func(ctx context.Context, in *operatorservice.RestoreNamespaceRequest, opts ...grpc.CallOption)) *MockOperatorServiceClient_RestoreNamespace_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		variadicArgs := make([]grpc.CallOption, len(args)-2)
+		for i, a := range args[2:] {
+			if a != nil {
+				variadicArgs[i] = a.(grpc.CallOption)
+			}
+		}
+		run(args[0].(context.Context), args[1].(*operatorservice.RestoreNamespaceRequest), variadicArgs...)
+	})
+	return _c
+}
+
+func (_c *MockOperatorServiceClient_RestoreNamespace_Call) Return(_a0 *operatorservice.RestoreNamespaceResponse, _a1 error) *MockOperatorServiceClient_RestoreNamespace_Call {
+	_c.Call.Return(_a0, _a1)
+	return _c
+}
+
+func (_c *MockOperatorServiceClient_RestoreNamespace_Call) RunAndReturn(run func(context.Context, *operatorservice.RestoreNamespaceRequest, ...grpc.CallOption) (*operatorservice.RestoreNamespaceResponse, error)) *MockOperatorServiceClient_RestoreNamespace_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// SoftDeleteNamespace provides a mock function with given fields: ctx, in, opts
+func (_m *MockOperatorServiceClient) SoftDeleteNamespace(ctx context.Context, in *operatorservice.SoftDeleteNamespaceRequest, opts ...grpc.CallOption) (*operatorservice.SoftDeleteNamespaceResponse, error) {
+	_va := make([]interface{}, len(opts))
+	for _i := range opts {
+		_va[_i] = opts[_i]
+	}
+	var _ca []interface{}
+	_ca = append(_ca, ctx, in)
+	_ca = append(_ca, _va...)
+	ret := _m.Called(_ca...)
+
+	if len(ret) == 0 {
+		panic("no return value specified for SoftDeleteNamespace")
+	}
+
+	var r0 *operatorservice.SoftDeleteNamespaceResponse
+	var r1 error
+	if rf, ok := ret.Get(0).(func(context.Context, *operatorservice.SoftDeleteNamespaceRequest, ...grpc.CallOption) (*operatorservice.SoftDeleteNamespaceResponse, error)); ok {
+		return rf(ctx, in, opts...)
+	}
+	if rf, ok := ret.Get(0).(func(context.Context, *operatorservice.SoftDeleteNamespaceRequest, ...grpc.CallOption) *operatorservice.SoftDeleteNamespaceResponse); ok {
+		r0 = rf(ctx, in, opts...)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).(*operatorservice.SoftDeleteNamespaceResponse)
+		}
+	}
+
+	if rf, ok := ret.Get(1).(func(context.Context, *operatorservice.SoftDeleteNamespaceRequest, ...grpc.CallOption) error); ok {
+		r1 = rf(ctx, in, opts...)
+	} else {
+		r1 = ret.Error(1)
+	}
+
+	return r0, r1
+}
+
+// MockOperatorServiceClient_SoftDeleteNamespace_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'SoftDeleteNamespace'
+type MockOperatorServiceClient_SoftDeleteNamespace_Call struct {
+	*mock.Call
+}
+
+// SoftDeleteNamespace is a helper method to define mock.On call
+//   - ctx context.Context
+//   - in *operatorservice.SoftDeleteNamespaceRequest
+//   - opts ...grpc.CallOption
+func (_e *MockOperatorServiceClient_Expecter) SoftDeleteNamespace(ctx interface{}, in interface{}, opts ...interface{}) *MockOperatorServiceClient_SoftDeleteNamespace_Call {
+	return &MockOperatorServiceClient_SoftDeleteNamespace_Call{Call: _e.mock.On("SoftDeleteNamespace",
+		append([]interface{}{ctx, in}, opts...)...)}
+}
+
+func (_c *MockOperatorServiceClient_SoftDeleteNamespace_Call) Run(run func(ctx context.Context, in *operatorservice.SoftDeleteNamespaceRequest, opts ...grpc.CallOption)) *MockOperatorServiceClient_SoftDeleteNamespace_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		variadicArgs := make([]grpc.CallOption, len(args)-2)
+		for i, a := range args[2:] {
+			if a != nil {
+				variadicArgs[i] = a.(grpc.CallOption)
+			}
+		}
+		run(args[0].(context.Context), args[1].(*operatorservice.SoftDeleteNamespaceRequest), variadicArgs...)
+	})
+	return _c
+}
+
+func (_c *MockOperatorServiceClient_SoftDeleteNamespace_Call) Return(_a0 *operatorservice.SoftDeleteNamespaceResponse, _a1 error) *MockOperatorServiceClient_SoftDeleteNamespace_Call {
+	_c.Call.Return(_a0, _a1)
+	return _c
+}
+
+func (_c *MockOperatorServiceClient_SoftDeleteNamespace_Call) RunAndReturn(run func(context.Context, *operatorservice.SoftDeleteNamespaceRequest, ...grpc.CallOption) (*operatorservice.SoftDeleteNamespaceResponse, error)) *MockOperatorServiceClient_SoftDeleteNamespace_Call {
 	_c.Call.Return(run)
 	return _c
 }
