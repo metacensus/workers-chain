@@ -8,12 +8,10 @@ import (
 )
 
 // Config is a worker's environment, read once at startup by Load and handed
-// to whatever needs it. Nothing else reads the environment.
+// to whatever needs it.
 type Config struct {
-	Temporal env.Temporal
-	// TaskQueue is TEMPORAL_TASK_QUEUE, the queue the worker polls.
-	TaskQueue string
-	// HealthCheckAddress is HEALTH_CHECK_ADDRESS, where the health endpoint listens.
+	Temporal           env.Temporal
+	TaskQueue          string
 	HealthCheckAddress string
 	Vault              Vault
 	// KubeconfigPath is KUBECONFIG, the cluster credential; empty for in-cluster.
@@ -27,7 +25,6 @@ type Config struct {
 
 // Vault is the worker's Vault connection.
 type Vault struct {
-	// Address is VAULT_ADDR, Vault's URL.
 	Address string
 	// Role is VAULT_ROLE, the Kubernetes auth role the worker logs in as.
 	Role string

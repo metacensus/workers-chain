@@ -188,12 +188,7 @@ func (w *createServiceAccountWorkflow) Execute(ctx workflow.Context) (*pb.Create
 
 // CreateDeployment implements the CreateDeployment workflow
 func (w *Workflows) CreateDeployment(ctx workflow.Context, input *pb.CreateDeploymentWorkflowInput) (pb.CreateDeploymentWorkflow, error) {
-	wf, err := newCreateDeploymentWorkflow(input.Req, w.operator)
-	if err != nil {
-		return nil, err
-	}
-	wf.cfg = w.cfg
-	return wf, nil
+	return newCreateDeploymentWorkflow(input.Req, w.operator, w.cfg)
 }
 
 // createDeploymentWorkflow implements pb.CreateDeploymentWorkflow
@@ -205,7 +200,7 @@ type createDeploymentWorkflow struct {
 }
 
 // newCreateDeploymentWorkflow creates and validates a new createDeploymentWorkflow
-func newCreateDeploymentWorkflow(input *pb.CreateDeploymentInput, operator *config.OperatorConfig) (*createDeploymentWorkflow, error) {
+func newCreateDeploymentWorkflow(input *pb.CreateDeploymentInput, operator *config.OperatorConfig, cfg *config.Config) (*createDeploymentWorkflow, error) {
 	owner, err := config.NewOwnerConfig(input.GetOwner())
 	if err != nil {
 		return nil, fmt.Errorf("invalid owner: %w", err)
@@ -213,7 +208,7 @@ func newCreateDeploymentWorkflow(input *pb.CreateDeploymentInput, operator *conf
 	if input.GetComponent() == "" {
 		return nil, fmt.Errorf("component is required")
 	}
-	return &createDeploymentWorkflow{input: input, owner: owner, operator: operator}, nil
+	return &createDeploymentWorkflow{input: input, owner: owner, operator: operator, cfg: cfg}, nil
 }
 
 // Execute deploys resources to Kubernetes based on the specified component type

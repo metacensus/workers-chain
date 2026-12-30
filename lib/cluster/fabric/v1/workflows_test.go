@@ -204,7 +204,7 @@ func TestNewCreateDeploymentWorkflow(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			wf, err := newCreateDeploymentWorkflow(tt.input, &testOperatorConfig)
+			wf, err := newCreateDeploymentWorkflow(tt.input, &testOperatorConfig, &workerconfig.Config{})
 			assertConstructorResult(t, wf == nil, err, tt.wantErr, tt.errSubstr)
 		})
 	}
