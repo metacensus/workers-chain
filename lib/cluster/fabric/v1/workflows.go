@@ -100,16 +100,18 @@ const (
 // The injected operator config is platform-level context (not owner-guessing):
 // org-owned peers and orderers still need the operator's TLS Root CA
 // certificate for their trust stores, and per-org shard workers need the
-// operator ID in their environment.
+// operator ID in their environment. The injected Config is the worker's own,
+// read at startup: the workers it deploys dial its Temporal and Vault.
 type Workflows struct {
 	operator *config.OperatorConfig
+	cfg      *config.Config
 }
 
 // NewWorkflows creates a new Workflows instance.
 // The operator config identifies the platform operator, whose shared TLS root
-// CA anchors every component's trust store.
-func NewWorkflows(operator *config.OperatorConfig) *Workflows {
-	return &Workflows{operator: operator}
+// CA anchors every component's trust store; cfg is the worker's own.
+func NewWorkflows(operator *config.OperatorConfig, cfg *config.Config) *Workflows {
+	return &Workflows{operator: operator, cfg: cfg}
 }
 
 // CreateNamespace implements the CreateNamespace workflow
@@ -186,7 +188,12 @@ func (w *createServiceAccountWorkflow) Execute(ctx workflow.Context) (*pb.Create
 
 // CreateDeployment implements the CreateDeployment workflow
 func (w *Workflows) CreateDeployment(ctx workflow.Context, input *pb.CreateDeploymentWorkflowInput) (pb.CreateDeploymentWorkflow, error) {
-	return newCreateDeploymentWorkflow(input.Req, w.operator)
+	wf, err := newCreateDeploymentWorkflow(input.Req, w.operator)
+	if err != nil {
+		return nil, err
+	}
+	wf.cfg = w.cfg
+	return wf, nil
 }
 
 // createDeploymentWorkflow implements pb.CreateDeploymentWorkflow
@@ -194,6 +201,7 @@ type createDeploymentWorkflow struct {
 	input    *pb.CreateDeploymentInput
 	owner    config.WorkerOwnerConfig
 	operator *config.OperatorConfig
+	cfg      *config.Config
 }
 
 // newCreateDeploymentWorkflow creates and validates a new createDeploymentWorkflow
@@ -226,10 +234,10 @@ func (w *createDeploymentWorkflow) Execute(ctx workflow.Context) (*pb.CreateDepl
 		chartName = chartWorker
 		if owner.IsOperator() {
 			// Shared fabric worker in the operator-owned "fabric" namespace
-			values = helm.NewOperatorWorkerValues(config.NewOperatorConfig(owner.OwnerID()))
+			values = helm.NewOperatorWorkerValues(w.cfg, config.NewOperatorConfig(owner.OwnerID()))
 		} else {
 			// Per-org shard worker in the org's "fabric-shard-{org}" namespace
-			values = helm.NewWorkerValues(*w.operator, config.NewOrgConfig(owner.OwnerID()))
+			values = helm.NewWorkerValues(w.cfg, *w.operator, config.NewOrgConfig(owner.OwnerID()))
 		}
 		namespaceName = owner.KubernetesNamespace()
 		deploymentName = owner.WorkerDeploymentName()

@@ -12,11 +12,10 @@ require (
 	github.com/hyperledger/fabric-ca v1.5.13
 	github.com/hyperledger/fabric-lib-go v1.1.6
 	github.com/jackc/pgx/v5 v5.13.0
-	github.com/metacensus/library-api v0.81.0
+	github.com/metacensus/library-api v0.83.0
 	github.com/metacensus/library-temporal-kube v0.1.0
 	github.com/nexus-rpc/nexus-proto-annotations v0.1.0
 	github.com/nexus-rpc/sdk-go v0.8.0
-	github.com/spf13/viper v1.21.0
 	github.com/stretchr/testify v1.12.1
 	github.com/testcontainers/testcontainers-go v0.45.0
 	go.temporal.io/api v1.64.6
@@ -212,6 +211,7 @@ require (
 	github.com/spf13/cast v1.10.0 // indirect
 	github.com/spf13/cobra v1.10.2 // indirect
 	github.com/spf13/pflag v1.1.0 // indirect
+	github.com/spf13/viper v1.21.0 // indirect
 	github.com/stretchr/objx v0.5.3 // indirect
 	github.com/subosito/gotenv v1.6.0 // indirect
 	github.com/tilinna/z85 v1.0.0 // indirect

@@ -56,28 +56,32 @@ var (
 // Cell workflows run on the central infra worker and act ON BEHALF OF
 // explicit owners: InitFabric provisions operator-owned shared infrastructure,
 // InitFabricShard provisions one org's infrastructure. The operator identity
-// is injected at startup; children receive typed Owner messages.
+// and the worker's Config are injected at startup; children receive typed
+// Owner messages.
 type Workflows struct {
 	operator *config.OperatorConfig
+	cfg      *config.Config
 }
 
-// NewWorkflows creates a new Workflows instance for the given platform operator.
-func NewWorkflows(operator *config.OperatorConfig) *Workflows {
-	return &Workflows{operator: operator}
+// NewWorkflows creates a new Workflows instance for the given platform
+// operator, on the worker cfg configures.
+func NewWorkflows(operator *config.OperatorConfig, cfg *config.Config) *Workflows {
+	return &Workflows{operator: operator, cfg: cfg}
 }
 
 // BootstrapInfra implements the BootstrapInfra workflow
 func (w *Workflows) BootstrapInfra(ctx workflow.Context, input *pb.BootstrapInfraWorkflowInput) (pb.BootstrapInfraWorkflow, error) {
-	return newBootstrapInfraWorkflow(input)
+	return newBootstrapInfraWorkflow(input, w.cfg)
 }
 
 type bootstrapInfraWorkflow struct {
 	input *pb.BootstrapInfraWorkflowInput
+	cfg   *config.Config
 }
 
 // newBootstrapInfraWorkflow creates and validates a new bootstrapInfraWorkflow
-func newBootstrapInfraWorkflow(input *pb.BootstrapInfraWorkflowInput) (*bootstrapInfraWorkflow, error) {
-	w := &bootstrapInfraWorkflow{input: input}
+func newBootstrapInfraWorkflow(input *pb.BootstrapInfraWorkflowInput, cfg *config.Config) (*bootstrapInfraWorkflow, error) {
+	w := &bootstrapInfraWorkflow{input: input, cfg: cfg}
 	if err := w.validate(); err != nil {
 		return nil, err
 	}
@@ -92,12 +96,12 @@ func (w *bootstrapInfraWorkflow) validate() error {
 
 // Execute orchestrates the initialization of the infrastructure platform.
 func (w *bootstrapInfraWorkflow) Execute(ctx workflow.Context) (*pb.BootstrapInfraOutput, error) {
-	// Register Nexus endpoint for secrets.v1.CreateAccess service
-	temporalCfg := config.GetTemporal()
+	// Register Nexus endpoint for secrets.v1.CreateAccess service, served by
+	// this worker
 	if _, err := temporalpb.CreateNexusEndpoint(ctx, &temporalpb.CreateNexusEndpointInput{
 		Name:      SecretsCreateAccessNexusEndpoint,
-		Namespace: temporalCfg.Namespace,
-		TaskQueue: temporalCfg.TaskQueue,
+		Namespace: w.cfg.Temporal.Namespace,
+		TaskQueue: w.cfg.TaskQueue,
 	}); err != nil {
 		return nil, fmt.Errorf("%w: %w", ErrCreateSecretsNexusEndpoint, err)
 	}

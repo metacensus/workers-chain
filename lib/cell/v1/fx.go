@@ -11,9 +11,10 @@ import (
 var Module = fx.Options(
 	// Provide Workflows implementing pb.CellWorkflows interface.
 	// Cell workflows act on behalf of explicit owners; the injected operator
-	// identifies the platform operator for InitFabric.
-	fx.Provide(func(operator *config.OperatorConfig) pb.CellWorkflows {
-		return NewWorkflows(operator)
+	// identifies the platform operator for InitFabric, and the worker's Config
+	// the namespace and queue its Nexus endpoints target.
+	fx.Provide(func(operator *config.OperatorConfig, cfg *config.Config) pb.CellWorkflows {
+		return NewWorkflows(operator, cfg)
 	}),
 )
 

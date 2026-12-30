@@ -4,7 +4,6 @@ import (
 	"fmt"
 
 	fabricv1 "github.com/metacensus/workers-chain/gen/fabric/v1"
-	"github.com/spf13/viper"
 )
 
 // OwnerConfig defines the contract for resource ownership (operator or org).
@@ -75,16 +74,6 @@ type OperatorConfig struct {
 	operatorID string
 }
 
-// LoadOperatorConfig reads the OPERATOR_ID environment variable and builds
-// the OperatorConfig. Provided to workers via fx at startup.
-func LoadOperatorConfig() (*OperatorConfig, error) {
-	operatorID := viper.GetString(operatorIDName)
-	if operatorID == "" {
-		return nil, fmt.Errorf("OPERATOR_ID environment variable is required")
-	}
-	return &OperatorConfig{operatorID: operatorID}, nil
-}
-
 // NewOperatorConfig creates an OperatorConfig from an operator ID.
 // This constructor is used when operator ID comes from a typed Owner input or testing.
 func NewOperatorConfig(operatorID string) OperatorConfig {
@@ -128,16 +117,6 @@ func (c OperatorConfig) WorkerVaultPolicyName() string {
 // WorkerVaultAuthRole returns the Vault auth role name for operator's fabric worker
 func (c OperatorConfig) WorkerVaultAuthRole() string {
 	return "fabric-" + c.operatorID + "-worker"
-}
-
-// LoadOrgConfig reads the ORG_ID environment variable and builds the OrgConfig.
-// Provided to shard workers via fx at startup.
-func LoadOrgConfig() (*OrgConfig, error) {
-	orgID := viper.GetString(orgIDName)
-	if orgID == "" {
-		return nil, fmt.Errorf("ORG_ID environment variable is required")
-	}
-	return &OrgConfig{OrgID: orgID}, nil
 }
 
 // NewOrgConfig creates an OrgConfig from an org ID.

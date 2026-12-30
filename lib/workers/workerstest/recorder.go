@@ -40,7 +40,7 @@ func Registered(t *testing.T, owner config.OwnerConfig, invoke fx.Option) []stri
 	app := fx.New(
 		fx.NopLogger,
 		clusterfabric.Module, certauth.Module, fabric.Module,
-		fx.Supply(&operator, fx.Annotate(owner, fx.As(new(config.OwnerConfig)))),
+		fx.Supply(&operator, &config.Config{}, fx.Annotate(owner, fx.As(new(config.OwnerConfig)))),
 		fx.Supply(fx.Annotate(w, fx.As(new(worker.Worker)))),
 		invoke,
 	)
@@ -56,7 +56,7 @@ func Registered(t *testing.T, owner config.OwnerConfig, invoke fx.Option) []stri
 func AllExcept(names ...string) []string {
 	operator := config.NewOperatorConfig("operator")
 	all := &recorder{}
-	clusterpb.RegisterClusterWorkflows(all, clusterfabric.NewWorkflows(&operator))
+	clusterpb.RegisterClusterWorkflows(all, clusterfabric.NewWorkflows(&operator, &config.Config{}))
 	certauthpb.RegisterCertificateAuthorityWorkflows(all, certauth.NewWorkflows(operator))
 	fabricpb.RegisterFabricWorkflows(all, fabric.NewWorkflows(operator, &operator))
 	kept := slices.DeleteFunc(all.workflows, func(n string) bool { return slices.Contains(names, n) })

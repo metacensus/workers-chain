@@ -23,16 +23,12 @@ import (
 // They receive BootstrapShard via Nexus from the central infra worker and call
 // the shared fabric worker via Nexus for TLS certificate issuance.
 var Module = fx.Module("shard",
-	// Load environment config.
+	// Identities, from the worker's Config.
 	// OPERATOR_ID stays available: cluster workflows need the operator's TLS
 	// root CA config for component trust stores (platform-level context).
 	fx.Provide(
-		config.GetTemporal,
-		config.GetVault,
-		config.GetWorker,
-		config.GetKubernetes,
-		config.LoadOrgConfig,
-		config.LoadOperatorConfig,
+		config.Org,
+		config.Operator,
 	),
 
 	// Worker identity: a shard worker acts AS its org. All owned
