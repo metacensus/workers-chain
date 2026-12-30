@@ -51,8 +51,8 @@ func TestWorkerValues_ImageRepository(t *testing.T) {
 
 func TestWorkerValues_Addresses(t *testing.T) {
 	cfg := &config.Config{}
-	cfg.Temporal.Address = "x:1"
-	cfg.Vault.Address = "x:1"
+	cfg.Temporal.Address = "temporal.test:1"
+	cfg.Vault.Address = "http://vault.test:2"
 	operator := config.NewOperatorConfig("metacensus")
 
 	cases := []struct {
@@ -65,11 +65,11 @@ func TestWorkerValues_Addresses(t *testing.T) {
 
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			if got := tc.values.Temporal.Address; got != "x:1" {
-				t.Errorf("Temporal.Address = %q, want %q", got, "x:1")
+			if got, want := tc.values.Temporal.Address, cfg.Temporal.Address; got != want {
+				t.Errorf("Temporal.Address = %q, want %q", got, want)
 			}
-			if got := tc.values.Vault.Address; got != "x:1" {
-				t.Errorf("Vault.Address = %q, want %q", got, "x:1")
+			if got, want := tc.values.Vault.Address, cfg.Vault.Address; got != want {
+				t.Errorf("Vault.Address = %q, want %q", got, want)
 			}
 		})
 	}
