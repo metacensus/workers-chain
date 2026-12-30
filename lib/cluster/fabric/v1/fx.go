@@ -13,9 +13,10 @@ var Module = fx.Options(
 	// Provide Workflows implementing pb.ClusterWorkflows interface.
 	// The operator config is platform-level context (TLS root CA trust
 	// anchors, shard worker env); resource ownership comes from each
-	// workflow input's typed Owner.
-	fx.Provide(func(operator *config.OperatorConfig) pb.ClusterWorkflows {
-		return NewWorkflows(operator)
+	// workflow input's typed Owner; the worker's Config names the Temporal
+	// and Vault the workers it deploys dial.
+	fx.Provide(func(operator *config.OperatorConfig, cfg *config.Config) pb.ClusterWorkflows {
+		return NewWorkflows(operator, cfg)
 	}),
 )
 

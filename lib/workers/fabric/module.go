@@ -24,13 +24,9 @@ import (
 // from the central infra worker, and serves CreateCertificate Nexus calls from
 // shard workers for cross-namespace TLS issuance.
 var Module = fx.Module("fabric",
-	// Load environment config (operator-owned: no org config)
+	// The operator, from the worker's Config (operator-owned: no org)
 	fx.Provide(
-		config.GetTemporal,
-		config.GetVault,
-		config.GetWorker,
-		config.GetKubernetes,
-		config.LoadOperatorConfig,
+		config.Operator,
 	),
 
 	// Worker identity: the fabric worker acts AS the operator. All owned

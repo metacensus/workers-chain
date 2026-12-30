@@ -52,9 +52,11 @@ type ProbeConfig struct {
 	PeriodSeconds       int    `json:"periodSeconds"`
 }
 
-// NewWorkerValues creates WorkerValues for a per-org shard worker
-func NewWorkerValues(operatorCfg config.OperatorConfig, orgCfg config.OrgConfig) *WorkerValues {
+// NewWorkerValues creates WorkerValues for a per-org shard worker. The worker
+// dials the Temporal and Vault of cfg, the deploying worker's own.
+func NewWorkerValues(cfg *config.Config, operatorCfg config.OperatorConfig, orgCfg config.OrgConfig) *WorkerValues {
 	return newWorkerValues(
+		cfg,
 		operatorCfg.OwnerID(),
 		orgCfg.OrgID,
 		orgCfg.OrgID,
@@ -66,9 +68,11 @@ func NewWorkerValues(operatorCfg config.OperatorConfig, orgCfg config.OrgConfig)
 }
 
 // NewOperatorWorkerValues creates WorkerValues for the shared fabric worker
-// (operator-owned, deployed once into the "fabric" namespace)
-func NewOperatorWorkerValues(operatorCfg config.OperatorConfig) *WorkerValues {
+// (operator-owned, deployed once into the "fabric" namespace). The worker
+// dials the Temporal and Vault of cfg, the deploying worker's own.
+func NewOperatorWorkerValues(cfg *config.Config, operatorCfg config.OperatorConfig) *WorkerValues {
 	return newWorkerValues(
+		cfg,
 		operatorCfg.OwnerID(),
 		operatorCfg.OwnerID(),
 		"", // no ORG_ID: the fabric worker owns shared infrastructure, not an org
@@ -79,7 +83,7 @@ func NewOperatorWorkerValues(operatorCfg config.OperatorConfig) *WorkerValues {
 	)
 }
 
-func newWorkerValues(operator, org, orgID, kubeNamespace, temporalNamespace, vaultRole, imageRepository string) *WorkerValues {
+func newWorkerValues(cfg *config.Config, operator, org, orgID, kubeNamespace, temporalNamespace, vaultRole, imageRepository string) *WorkerValues {
 	return &WorkerValues{
 		Operator:  operator,
 		Org:       org,
@@ -92,12 +96,12 @@ func newWorkerValues(operator, org, orgID, kubeNamespace, temporalNamespace, vau
 		},
 		Replicas: 1,
 		Temporal: TemporalConfig{
-			Address:   "temporal-frontend.temporal.svc.cluster.local:7233",
+			Address:   cfg.Temporal.Address,
 			Namespace: temporalNamespace,
 			TaskQueue: "infra",
 		},
 		Vault: VaultConfig{
-			Address: "http://vault.secrets.svc.cluster.local:8200",
+			Address: cfg.Vault.Address,
 			Role:    vaultRole,
 		},
 		LogLevel: "info",

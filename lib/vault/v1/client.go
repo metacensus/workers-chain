@@ -47,16 +47,16 @@ type VaultClient interface {
 
 // vaultClient implements VaultClient
 type vaultClient struct {
-	config     *config.VaultConfig
+	config     config.Vault
 	httpClient *http.Client
 	token      string // Actual auth token (from config or k8s auth)
 }
 
 // NewVaultClient creates a new Vault client with the given configuration
 // It authenticates using Kubernetes service account auth method.
-func NewVaultClient(cfg *config.VaultConfig) (VaultClient, error) {
+func NewVaultClient(cfg *config.Config) (VaultClient, error) {
 	client := &vaultClient{
-		config:     cfg,
+		config:     cfg.Vault,
 		httpClient: kit.NewClient(requestTimeout),
 	}
 

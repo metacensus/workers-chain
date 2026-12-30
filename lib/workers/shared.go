@@ -19,7 +19,7 @@ import (
 // Shared worker infrastructure
 
 // NewWorker creates a Temporal worker from the client and environment configuration
-func NewWorker(c client.Client, cfg *config.TemporalConfig) worker.Worker {
+func NewWorker(c client.Client, cfg *config.Config) worker.Worker {
 	return worker.New(c, cfg.TaskQueue, worker.Options{})
 }
 
@@ -38,7 +38,7 @@ func Charts() fs.FS {
 
 // RestConfig is the worker's cluster credential: the kubeconfig KUBECONFIG
 // names, or in-cluster when it names none.
-func RestConfig(cfg *config.KubernetesConfig) (*rest.Config, error) {
+func RestConfig(cfg *config.Config) (*rest.Config, error) {
 	return kube.LoadConfig(cfg.KubeconfigPath, "")
 }
 
@@ -51,7 +51,7 @@ func RegisterClusterActivities(w worker.Worker, h *helm.Activities, k *kube.Acti
 // Shared lifecycle functions
 
 // StartHealthcheck starts the healthcheck HTTP server in a goroutine
-func StartHealthcheck(lc fx.Lifecycle, c client.Client, cfg *config.WorkerConfig, log *slog.Logger) {
+func StartHealthcheck(lc fx.Lifecycle, c client.Client, cfg *config.Config, log *slog.Logger) {
 	s := healthcheck.NewServer(c)
 
 	lc.Append(fx.Hook{
@@ -69,12 +69,12 @@ func StartHealthcheck(lc fx.Lifecycle, c client.Client, cfg *config.WorkerConfig
 
 // RunWorker runs the Temporal worker until interrupted
 // A worker that stops with an error shuts the application down with exit code 1.
-func RunWorker(lc fx.Lifecycle, sd fx.Shutdowner, w worker.Worker, temporalCfg *config.TemporalConfig, log *slog.Logger) {
+func RunWorker(lc fx.Lifecycle, sd fx.Shutdowner, w worker.Worker, cfg *config.Config, log *slog.Logger) {
 	lc.Append(fx.Hook{
 		OnStart: func(ctx context.Context) error {
 			// Start worker in background
 			go func() {
-				log.InfoContext(ctx, "starting Temporal worker", "task_queue", temporalCfg.TaskQueue)
+				log.InfoContext(ctx, "starting Temporal worker", "task_queue", cfg.TaskQueue)
 				err := w.Run(worker.InterruptCh())
 				if err != nil {
 					log.ErrorContext(ctx, "worker stopped", "error", err)

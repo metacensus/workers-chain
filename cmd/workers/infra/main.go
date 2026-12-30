@@ -21,18 +21,15 @@ func main() {
 		os.Exit(1)
 	}
 
-	// Initialize configuration from environment.
-	// OPERATOR_ID (platform context) is loaded via fx in the infra module.
-	config.InitializeTemporal()
-	config.InitializeVault()
-	config.InitializeKubernetes()
-	config.InitializeWorker()
-
-	cfg := config.GetTemporal()
-	log.Info("connecting to Temporal", "address", cfg.Address)
+	cfg, err := config.Load()
+	if err != nil {
+		log.Error("reading the environment", "error", err)
+		os.Exit(1)
+	}
+	log.Info("connecting to Temporal", "address", cfg.Temporal.Address)
 
 	app := fx.New(
-		fx.Supply(log),
+		fx.Supply(log, cfg),
 		fx.WithLogger(func(log *slog.Logger) fxevent.Logger { return &fxevent.SlogLogger{Logger: log} }),
 
 		// Include infra worker module

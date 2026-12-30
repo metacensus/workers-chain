@@ -28,7 +28,7 @@ var testOperatorConfig = workerconfig.NewOperatorConfig(testOperatorID)
 
 // newTestWorkflows builds the Workflows under test with the platform operator injected
 func newTestWorkflows() *Workflows {
-	return NewWorkflows(&testOperatorConfig)
+	return NewWorkflows(&testOperatorConfig, &workerconfig.Config{})
 }
 
 func orgOwner(org string) *fabricv1.Owner {

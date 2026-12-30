@@ -16,19 +16,15 @@ import (
 func main() {
 	log := kit.NewLogger(os.Stderr)
 
-	// Initialize configuration from environment.
-	// The shared fabric worker is operator-owned: OPERATOR_ID is required
-	// (loaded via fx in the fabric module), no ORG_ID.
-	config.InitializeTemporal()
-	config.InitializeVault()
-	config.InitializeKubernetes()
-	config.InitializeWorker()
-
-	cfg := config.GetTemporal()
-	log.Info("connecting to Temporal", "address", cfg.Address)
+	cfg, err := config.Load()
+	if err != nil {
+		log.Error("reading the environment", "error", err)
+		os.Exit(1)
+	}
+	log.Info("connecting to Temporal", "address", cfg.Temporal.Address)
 
 	app := fx.New(
-		fx.Supply(log),
+		fx.Supply(log, cfg),
 		fx.WithLogger(func(log *slog.Logger) fxevent.Logger { return &fxevent.SlogLogger{Logger: log} }),
 
 		// Include fabric worker module

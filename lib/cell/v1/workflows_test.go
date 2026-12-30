@@ -32,7 +32,7 @@ var testOperatorConfig = workerconfig.NewOperatorConfig(testOperatorID)
 
 // newTestWorkflows builds the Workflows under test with the platform operator injected
 func newTestWorkflows() *Workflows {
-	return NewWorkflows(&testOperatorConfig)
+	return NewWorkflows(&testOperatorConfig, &workerconfig.Config{})
 }
 
 // testCASpecs is a minimal ordered TLS CA chain spec for InitFabric inputs

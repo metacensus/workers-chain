@@ -26,15 +26,16 @@ image:
 # Number of replicas
 replicas: 1
 
-# Temporal configuration
+# Temporal configuration; the deploying worker sets address to its own
+# TEMPORAL_ADDRESS
 temporal:
-  address: "temporal-frontend.temporal.svc.cluster.local:7233"
+  address: "temporal.example:7233"
   namespace: "fabric-shard-org1"
   taskQueue: "infra"
 
-# Vault configuration
+# Vault configuration; the deploying worker sets address to its own VAULT_ADDR
 vault:
-  address: "http://vault.secrets.svc.cluster.local:8200"
+  address: "http://vault.example:8200"
   role: "fabric-shard-org1-worker"
 
 # Logging configuration

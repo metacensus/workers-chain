@@ -313,7 +313,7 @@ func TestVaultClient_ErrorHandling(t *testing.T) {
 // This is for testing only - production code should use NewVaultClient with k8s auth.
 func newVaultClientWithToken(address, token string) VaultClient {
 	return &vaultClient{
-		config: &config.VaultConfig{
+		config: config.Vault{
 			Address: address,
 		},
 		httpClient: &http.Client{
