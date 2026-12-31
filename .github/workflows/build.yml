@@ -41,9 +41,11 @@ jobs:
         with:
           source: .
           targets: workers
+          load: true
           set: |
             *.cache-from=type=gha,scope=workers
             worker-infra.cache-to=type=gha,mode=max,scope=workers
+      - run: scripts/check-image-user.sh metacensus/worker-infra:local metacensus/worker-fabric:local metacensus/worker-fabric-shard:local
 
   temporal-server:
     name: Temporal server image
@@ -61,7 +63,7 @@ jobs:
         env:
           EVENT: ${{ github.event_name }}
         run: |
-          if [ "$EVENT" != pull_request ] || ! git diff --quiet HEAD^1 HEAD -- temporal-server docker-bake.hcl .github/workflows/build.yml; then
+          if [ "$EVENT" != pull_request ] || ! git diff --quiet HEAD^1 HEAD -- temporal-server docker-bake.hcl .github/workflows/build.yml scripts/check-image-user.sh; then
             echo build=true >> "$GITHUB_OUTPUT"
           fi
       - if: steps.changed.outputs.build == 'true'
@@ -80,6 +82,9 @@ jobs:
         with:
           source: .
           targets: temporal-server
+          load: true
           set: |
             *.cache-from=type=gha,scope=temporal-server
             *.cache-to=type=gha,mode=max,scope=temporal-server
+      - if: steps.changed.outputs.build == 'true'
+        run: scripts/check-image-user.sh "docker.io/metacensus/temporal-server:$TEMPORAL_VERSION"

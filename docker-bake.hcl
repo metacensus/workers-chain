@@ -5,9 +5,9 @@ variable "VERSION" {
   default = "local"
 }
 
-# Equal to the go.temporal.io/server version in temporal-server/go.mod. CI and
-# `make docker-build-temporal-server` read it from there and set it; a bare
-# `docker buildx bake temporal-server` leaves it empty and its tag invalid.
+# The image's tag: the go.temporal.io/server version in temporal-server/go.mod.
+# CI and `make docker-build-temporal-server` read it from there and set it; a
+# bare `docker buildx bake temporal-server` leaves it empty and its tag invalid.
 variable "TEMPORAL_VERSION" {
   default = ""
 }
@@ -44,8 +44,5 @@ target "worker-fabric-shard" {
 
 target "temporal-server" {
   context = "temporal-server"
-  args = {
-    TEMPORAL_VERSION = TEMPORAL_VERSION
-  }
   tags = ["docker.io/metacensus/temporal-server:${TEMPORAL_VERSION}"]
 }
