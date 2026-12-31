@@ -9,7 +9,7 @@ endpoint allowlisting. Canonical design (including plain-language overview):
 | `authz/` | Allowlist + Authorizer + mTLS ClaimMapper, and the Nexus guards `serverfx` wires in |
 | `serverfx/` | Upstream's service providers, re-declared to decorate history's endpoint registry and the frontends' matching client |
 | `cmd/server/` | Upstream `main.go` with our plugins injected |
-| `Dockerfile` | Binary layered onto `temporalio/server:${TEMPORAL_VERSION}` |
+| `Dockerfile` | Binary layered onto the `temporalio/server` image of the same version |
 
 Client certificate CN = Temporal namespace (`infra`, `fabric`, `fabric-shard-{org}`).
 `temporal-system-admin` and `temporal-internode` get cluster system admin.

@@ -108,7 +108,7 @@ tidy-check:
 	@cd temporal-server && GOWORK=off GOTOOLCHAIN=$(GEN_TOOLCHAIN) go mod tidy
 	@git diff --exit-code -- go.mod go.sum tools/go.mod tools/go.sum temporal-server/go.mod temporal-server/go.sum || (echo 'go.mod dirty; run go mod tidy' && exit 1)
 
-## check — proto/mocks freshness, twf design, helm lint, tidy, lint, unit tests
+## check — proto/mocks freshness, twf design, helm lint, temporal-server's base, tidy, lint, unit tests
 check: shared lint
 	@$(TOOL_PATH) buf generate
 	@git diff --exit-code -- gen proto || (echo 'proto gen dirty; run make proto' && exit 1)
@@ -125,6 +125,8 @@ check: shared lint
 			fi; \
 		fi; \
 	done'
+	@v=$$(cd temporal-server && GOWORK=off go list -m -f '{{.Version}}' go.temporal.io/server | sed 's/^v//'); \
+	grep -Fq "FROM temporalio/server:$$v@sha256:" temporal-server/Dockerfile || (echo "temporal-server/Dockerfile must build on temporalio/server:$$v, go.mod's version, pinned to its digest" && exit 1)
 	@$(MAKE) tidy-check
 	@$(MAKE) test
 
