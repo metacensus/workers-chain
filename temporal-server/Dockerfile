@@ -12,7 +12,7 @@ RUN go mod download
 COPY . .
 RUN CGO_ENABLED=0 go build -o /temporal-server ./cmd/server
 
-FROM temporalio/server:1.32.3@sha256:58396de462cc6bba5fc9590412ca1a1e7a112f2a1ae048b1db93b0ca5d8aa3a3
+FROM temporalio/server:1.33.0@sha256:186e82429c2c22489a82cd1ef38f22b101d3b9e06a4e1d88b662061587182518
 # Upstream never rebuilds a release image, so Alpine's fixes are taken here.
 USER root
 RUN apk upgrade --no-cache
